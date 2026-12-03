@@ -16,6 +16,16 @@ final class StorageTests: XCTestCase {
         try FileManager.default.removeItem(at: directory)
     }
 
+    func testLaunchCleanupPreservesOriginalsAndRecoveryFiles() throws {
+        let id = UUID().uuidString
+        let discarded = ["render-\(id)", "stage-\(id)", "archive-\(id).tmp"]
+        let preserved = ["\(id).pdf", "library.json.backup", "stage-\(id).pdf", "stage-not-a-uuid"]
+        for name in discarded + preserved { try Data().write(to: storage.url(name)) }
+        storage.removeAbandonedWork()
+        let names = try FileManager.default.contentsOfDirectory(atPath: directory.path)
+        XCTAssertEqual(Set(names), Set(preserved))
+    }
+
     func testFreshInstallAndLegacyMetadata() throws {
         XCTAssertEqual(try storage.load([Int].self, metadataName, fallback: []).state, [])
         try Data("[1]".utf8).write(to: storage.url(metadataName))
@@ -43,6 +53,16 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: original), damaged)
         XCTAssertFalse(try storage.load([Int].self, metadataName, fallback: []).recovered)
         try storage.save([3], metadataName)
+    }
+
+    func testRecoveryDoesNotResurrectDeletedDocumentAfterCheckpoint() throws {
+        let deleted = Document(name: "Deleted", ext: "pdf")
+        let remaining = Document(name: "Remaining", ext: "png")
+        try storage.save([deleted, remaining], metadataName)
+        try storage.save([remaining], metadataName)
+        try storage.checkpoint([remaining], metadataName)
+        try Data("damaged primary".utf8).write(to: storage.url(metadataName))
+        XCTAssertEqual(try storage.load([Document].self, metadataName, fallback: []).state, [remaining])
     }
 
     func testInterruptedFirstWriteRecoversFromCompletedBackup() throws {

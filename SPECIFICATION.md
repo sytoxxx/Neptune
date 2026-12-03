@@ -17,8 +17,8 @@
 ## Functional requirements
 
 ### iPhone
-1. Import PDF, PNG, JPG/JPEG from Files (including iCloud/Files providers) and from Photos (system
-   PhotosPicker, no photo-library permission).
+1. Import PDF, PNG, JPG/JPEG from Files (including iCloud/Files providers) and images from Photos (system
+   PhotosPicker, no photo-library permission). Photos supports JPEG, PNG, HEIC and HEIF.
 2. Validate imports: size ≤ 150 MiB, 1–200 pages, reject password-protected or corrupt PDFs.
 3. Library: grid with thumbnails, search, sort (name/date), folders (one level), rename, move,
    manual reorder, delete with confirmation.

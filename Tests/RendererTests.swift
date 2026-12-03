@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 import XCTest
 @testable import NeptuneCore
 
@@ -76,6 +77,29 @@ final class RendererTests: XCTestCase {
             XCTAssertEqual(manifest.pages.count, 200)
             XCTAssertEqual(manifest.pages[0], Page(width: 1800, height: 18))
             XCTAssertEqual(manifest.pages[199], Page(width: 24, height: 2400))
+        }
+    }
+
+    func testPNGAndJPEGRenderAndRenamedPayloadIsRejected() throws {
+        try withDirectory { directory in
+            let context = try XCTUnwrap(CGContext(data: nil, width: 32, height: 24, bitsPerComponent: 8,
+                                                  bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                                  bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue))
+            let image = try XCTUnwrap(context.makeImage())
+            for type in [UTType.png, UTType.jpeg] {
+                let ext = try XCTUnwrap(type.preferredFilenameExtension)
+                let input = directory.appendingPathComponent("fixture." + ext)
+                let writer = try XCTUnwrap(CGImageDestinationCreateWithURL(input as CFURL, type.identifier as CFString, 1, nil))
+                CGImageDestinationAddImage(writer, image, nil)
+                XCTAssertTrue(CGImageDestinationFinalize(writer))
+                let package = directory.appendingPathComponent(ext + ".neptune")
+                let document = Document(name: "Fixture", ext: ext, revision: 1)
+                let manifest = try Renderer.build(document: document, original: input, output: package)
+                XCTAssertEqual(manifest.pages, [Page(width: 1800, height: 1350)])
+                let wrongExtension = ext == "png" ? "jpg" : "png"
+                XCTAssertThrowsError(try Renderer.build(document: Document(name: "Wrong type", ext: wrongExtension, revision: 1),
+                                                       original: input, output: directory.appendingPathComponent("wrong.neptune")))
+            }
         }
     }
 

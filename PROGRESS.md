@@ -48,3 +48,9 @@ Dated log of milestones. Newest first. Commit hashes are on `main` of the privat
 - Added rotated, cropped and long PDF regression coverage and strengthened the iPhone privacy shield.
 - Installed the watchOS 27.2 simulator runtime. See TESTING.md for verification scope.
 - Verified the revised empty Watch library on 42 mm and 49 mm simulators and captured screenshots.
+
+## Release candidate delivery
+
+- Added bilingual installation, troubleshooting, changelog and release checklist documentation.
+- Updated original-format imports, deletion recovery, startup cleanup and reader controls.
+- Added three focused regression tests and Watch reader screenshots from synthetic fixtures.

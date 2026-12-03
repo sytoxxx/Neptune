@@ -67,7 +67,19 @@ enum Renderer {
                 try render(size,index:i-1) { ctx, rect in fit(page, into: rect, ctx); ctx.drawPDFPage(page) }
             }
         } else {
-            guard let source = CGImageSourceCreateWithURL(original as CFURL, nil), let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:2400] as CFDictionary) else { throw NeptuneError.invalid }
+            let options = [kCGImageSourceShouldCache: false] as CFDictionary
+            guard let source = CGImageSourceCreateWithURL(original as CFURL, options),
+                  let identifier = CGImageSourceGetType(source),
+                  let type = UTType(identifier as String),
+                  let expected = UTType(filenameExtension: doc.ext),
+                  type.conforms(to: expected),
+                  let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                      kCGImageSourceCreateThumbnailFromImageAlways: true,
+                      kCGImageSourceCreateThumbnailWithTransform: true,
+                      kCGImageSourceThumbnailMaxPixelSize: 2400
+                  ] as CFDictionary),
+                  CGImageSourceGetStatusAtIndex(source, 0) == .statusComplete
+            else { throw NeptuneError.invalid }
             try render(CGSize(width:cg.width,height:cg.height),index:0) { ctx, rect in ctx.interpolationQuality = .high; ctx.draw(cg,in:rect) }
         }
         doc.pages = pages.count

@@ -1,27 +1,35 @@
 # Neptune
 
+<img src="iOS/Assets.xcassets/AppIcon.appiconset/Icon.png" alt="Neptune app icon" width="104">
+
 **Your information. Within reach.**
 
-Neptune is a native iPhone app with a companion Apple Watch app. You import a PDF or image on
-the iPhone, Neptune renders each page into watch-sized tiles, and the Watch stores them for
-offline reading with Digital Crown zoom and privacy gestures. There is no account, no server, no
-analytics and no third-party dependency.
+Neptune puts documents from your iPhone on your Apple Watch for offline reading. Import a PDF or image, preview it on iPhone, and send a tiled copy to the Watch. Watch delivery is confirmed after the companion app stores the document and acknowledges it.
 
-> **Status (2026-12-03):** See [TESTING.md](TESTING.md) for build, test and simulator results.
-> Physical-device verification is pending.
-> Read [HANDOFF.md](HANDOFF.md) before changing anything.
+[Install in English](INSTALLATION.md) · [Installation auf Deutsch](INSTALLATION-DE.md) · [Troubleshooting](TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md)
 
-## Requirements
+## App screenshots
 
-| | |
-|---|---|
-| Xcode | 26 or newer (built and tested with Xcode 27.2, Swift 6.4.2, iOS/watchOS 27.2 SDKs) |
-| Deployment targets | iOS 17.0, watchOS 10.0 |
-| Swift language mode | 5 (see [TASKS.md](TASKS.md) for the Swift 6 migration) |
-| Apple account | **None** for simulator builds. Physical devices need a (free) Personal Team or a paid team. |
-| Dependencies | None. Apple frameworks only. |
+| iPhone library | Watch library, 42 mm | Watch library, 49 mm |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/iphone-library-empty.jpg" width="190" alt="Neptune iPhone library"> | <img src="docs/screenshots/watch-series12-42mm-library.png" width="155" alt="Neptune empty library on Apple Watch Series 12 simulator"> | <img src="docs/screenshots/watch-ultra4-49mm-library.png" width="165" alt="Neptune empty library on Apple Watch Ultra 4 simulator"> |
 
-## Build from a fresh clone
+Captured in the iOS 27.2 and watchOS 27.2 simulators. See [verification](TESTING.md) for what was exercised.
+
+[Watch reader on 42 mm](docs/screenshots/watch-series12-42mm-reader.png) · [Watch reader on 49 mm](docs/screenshots/watch-ultra4-49mm-reader.png) · [Watch privacy screen on 42 mm](docs/screenshots/watch-series12-42mm-privacy.png)
+
+## Features
+
+- Import PDFs and images from Files or Photos. Organize originals in one-level folders, search, rename and preview.
+- Prepare documents for Watch viewing with size and format checks. Monitor delivery and removal in the iPhone Watch tab.
+- Read stored Watch documents without an internet connection. Zoom with the Digital Crown, pan, turn pages and resume from a saved reading position.
+- Use the optional iPhone App Lock and Watch privacy settings for controls such as inactivity and wrist motion.
+
+## Install from source
+
+You need access to this private repository. Xcode 27.2 is the verified toolchain, and [Apple's compatibility table](https://developer.apple.com/xcode/system-requirements) lists compatible macOS versions. Neptune deploys to iOS 17 and watchOS 10 or later on compatible devices. Physical installation uses your own Apple signing team and a Watch paired to the iPhone.
+
+After accepting the invitation and authenticating Git, open Terminal and run:
 
 ```bash
 git clone https://github.com/sytoxxx/Neptune.git
@@ -29,86 +37,33 @@ cd Neptune
 open Neptune.xcodeproj
 ```
 
-Accept the private repository invitation and authenticate Git with an account that has access.
-In Xcode choose the **Neptune** scheme and any iPhone simulator, then Run. The Watch app is
-embedded in the iPhone app; use the **Neptune Watch** scheme with a paired Watch simulator to run
-it directly.
+Choose **Neptune** with an iPhone simulator and select **Product → Run**. Choose **Neptune Watch** for a Watch simulator. For signing, device pairing, app updates and GitHub Desktop or ZIP downloads, follow the [English](INSTALLATION.md) or [German](INSTALLATION-DE.md) guide.
 
-Command line (no signing, no Apple account):
+## Build and test
 
-```bash
-xcodebuild -project Neptune.xcodeproj -scheme Neptune -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
-```
-
-```bash
-xcodebuild -project Neptune.xcodeproj -scheme "Neptune Watch" -destination "generic/platform=watchOS Simulator" CODE_SIGNING_ALLOWED=NO build
-```
+Run from the repository root. Simulator builds use the two shared schemes with signing disabled. SwiftPM exercises the shared logic and renderer on macOS.
 
 ```bash
 swift test
+xcodebuild -project Neptune.xcodeproj -scheme Neptune -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project Neptune.xcodeproj -scheme 'Neptune Watch' -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-`swift test` runs the portable core (models, archive format, storage, gesture detector) on macOS
-through `Package.swift`. It is a test harness, not a dependency of the app.
+## How it works
 
-## Running on your own devices
+The iPhone renders pages as JPEG tiles and builds a versioned archive with integrity checks. WatchConnectivity carries the archive. The Watch stages and checks the contents, writes its local library state, then acknowledges the stored revision. It uses a bounded tile cache and decodes at a resolution suited to the viewer. See [architecture](ARCHITECTURE.md) and [design system](DESIGN-SYSTEM.md).
 
-1. Pick a bundle identifier you own, e.g. `com.yourname.neptune`.
-2. Project navigator → **Neptune** project (not a target) → Build Settings → search
-   `NEPTUNE_BUNDLE_ID` → set it once. Both targets derive from it:
-   - iPhone app: `$(NEPTUNE_BUNDLE_ID)`
-   - Watch app: `$(NEPTUNE_BUNDLE_ID).watchkitapp`
-   - `WKCompanionAppBundleIdentifier`: `$(NEPTUNE_BUNDLE_ID)`
-3. Add your Apple Account in Xcode → Settings → Accounts. In **both** targets → Signing & Capabilities → choose your Team. Automatic signing is on.
-4. Run the **Neptune** scheme on the iPhone. Install the Watch app from the iPhone's Watch app if
-   it does not appear automatically. Enable Developer Mode on both devices when asked.
+## Privacy and limitations
 
-No capabilities or entitlements beyond the defaults are required (no iCloud, no App Groups, no
-background modes, no photo-library permission — the system PhotosPicker is used).
+Neptune has no service accounts, analytics or backend. Application files use platform file protection and are excluded from system backups. Keep important originals somewhere you back up. Local deletion on iPhone preserves the copy stored on Watch. Remove Watch copies from the Watch library or the iPhone Watch tab.
 
-### Personal Team (free account) limitations
+watchOS schedules file delivery. A paired iPhone and Watch are required to validate real delivery, reconnects, motion and wrist triggers, device signing, biometrics and performance. A document can also exceed the transfer archive size limit before reaching the page limit. See [verification and hardware checklist](TESTING.md) and [known work](TASKS.md).
 
-- Apps expire after 7 days and must be reinstalled from Xcode.
-- At most 3 registered devices, 3 apps per device and 10 App IDs. Device and App ID registrations expire after 7 days.
-- No TestFlight or App Store distribution.
-- See [Apple Developer account overview](https://developer.apple.com/help/account/basics/about-your-developer-account) for Apple’s limits.
+## Development and releases
 
-Never commit your Team ID or signing changes you do not want shared. Local overrides belong in an
-untracked `LocalOverrides.xcconfig` (already in `.gitignore`).
+- [Agent rules](AGENTS.md), [Claude instructions](CLAUDE.md) and [handoff](HANDOFF.md)
+- [Product specification](SPECIFICATION.md), [architecture](ARCHITECTURE.md) and [design system](DESIGN-SYSTEM.md)
+- [Test results](TESTING.md), [task list](TASKS.md) and [progress](PROGRESS.md)
+- [Changelog](CHANGELOG.md) and [release checklist](RELEASE-CHECKLIST.md)
 
-## Repository layout
-
-| Path | Contents |
-|---|---|
-| `Neptune.xcodeproj` | Project with shared schemes **Neptune** and **Neptune Watch** (folder-synchronized groups) |
-| `Shared/` | Compiled into both apps: models, archive format, storage, WatchConnectivity |
-| `Shared/DesignSystem/` | Design tokens and reusable SwiftUI components |
-| `iOS/` | iPhone app: library, renderer, app lock, views |
-| `Watch/` | Watch app: library, tiled viewer, motion privacy |
-| `Tests/` | Portable XCTest suite run by `swift test` |
-| `scripts/render_icon.swift` | Regenerates both app icons (`swift scripts/render_icon.swift`) |
-| `docs/history/` | The imported project's original README and Linux test log |
-
-## Documentation
-
-| File | Purpose |
-|---|---|
-| [HANDOFF.md](HANDOFF.md) | Current state, verified results, what to do next — **start here** |
-| [SPECIFICATION.md](SPECIFICATION.md) | Product requirements (reconstructed) |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Modules, data flow, transfer protocol |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | Colors, type, spacing, components, Liquid Glass rules |
-| [TESTING.md](TESTING.md) | Test commands, results, physical-device checklist |
-| [TASKS.md](TASKS.md) | Prioritized backlog |
-| [PROGRESS.md](PROGRESS.md) | Dated log of milestones |
-| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | Rules for coding agents |
-
-## Collaborators
-
-The repository is **private** and must stay private unless the owner explicitly decides
-otherwise. To invite a collaborator with write access:
-
-```bash
-gh api -X PUT repos/sytoxxx/Neptune/collaborators/THEIR_GITHUB_USERNAME -f permission=push
-```
-
-Or on GitHub: repository → Settings → Collaborators → Add people.
+The repository and its release source are private. Invite collaborators through the repository's settings using their GitHub account.

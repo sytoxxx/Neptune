@@ -22,6 +22,19 @@ struct Storage {
     func original(_ d: Document) -> URL { url("\(d.id.uuidString).\(d.ext)") }
     func package(_ d: Document) -> URL { url("\(d.id.uuidString)-\(d.revision).neptune") }
     func directory(_ id: UUID) -> URL { url(id.uuidString) }
+    /// Call at launch, before starting imports or receiving files.
+    func removeAbandonedWork() {
+        guard let entries = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return }
+        for entry in entries {
+            let stem = entry.deletingPathExtension().lastPathComponent
+            let parts = stem.split(separator: "-", maxSplits: 1)
+            guard parts.count == 2, UUID(uuidString: String(parts[1])) != nil else { continue }
+            let expectedExtension = ["render": "", "stage": "", "archive": "tmp"][String(parts[0])]
+            guard expectedExtension == entry.pathExtension else { continue }
+            try? FileManager.default.removeItem(at: entry)
+        }
+    }
+
     /// Treat only a missing file as absent. Protection and permission errors must stop startup.
     private func bytes(at path: URL) throws -> Data? {
         do { return try Data(contentsOf: path) }
@@ -55,6 +68,13 @@ struct Storage {
         }
         try write(backup, to: path)
         return (state, true)
+    }
+
+    /// Advance the recovery snapshot before deleting files referenced by older metadata.
+    func checkpoint<T: Codable>(_ value: T, _ name: String) throws {
+        let path = url(name)
+        let data = try JSONEncoder().encode(value)
+        try write(data, to: path.appendingPathExtension("backup"))
     }
 
     func save<T: Codable>(_ value: T, _ name: String) throws {

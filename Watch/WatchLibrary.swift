@@ -12,6 +12,7 @@ struct WatchState: Codable { var documents:[Document]=[]; var tombstones:[String
         do {
             let local = try Storage()
             let loaded = try local.load(WatchState.self, "watch.json", fallback: WatchState())
+            local.removeAbandonedWork()
             storage = local
             state = loaded.state
             if loaded.recovered { error = "Neptune restored the last available library backup. Recent changes may be missing." }
@@ -109,6 +110,7 @@ struct WatchState: Codable { var documents:[Document]=[]; var tombstones:[String
         do {
             try storage.save(updated, "watch.json")
             state = updated
+            try storage.checkpoint(updated, "watch.json")
             let files = try FileManager.default.contentsOfDirectory(at: storage.root, includingPropertiesForKeys: nil)
             for url in files {
                 let name = url.lastPathComponent

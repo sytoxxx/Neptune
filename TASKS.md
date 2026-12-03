@@ -1,7 +1,6 @@
 # Tasks
 
-Prioritized backlog for phase 2. P0 means the task blocks a trustworthy release. Items marked
-"(review)" come from the independent code review on 2026-12-03; HANDOFF.md has the details.
+See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for release gates and [TESTING.md](TESTING.md) for the recorded checks.
 
 ## Before device or TestFlight delivery
 

@@ -16,6 +16,7 @@ struct DocumentsView: View {
     @AppStorage("librarySort") private var sort: LibrarySort = .manual
     @State private var search = ""
     @State private var importing = false
+    @State private var pickingPhoto = false
     @State private var photo: PhotosPickerItem?
     @State private var renaming: Document?
     @State private var renamingFolder: Folder?
@@ -63,13 +64,19 @@ struct DocumentsView: View {
                 if error.domain != NSCocoaErrorDomain || error.code != NSUserCancelledError { library.error = e.localizedDescription }
             }
         }
+        .photosPicker(isPresented: $pickingPhoto, selection: $photo, matching: .images,
+                      preferredItemEncoding: .current)
         .onChange(of: photo) { _, item in
             guard let item else { return }
             Task {
+                defer { photo = nil }
                 do {
-                    if let data = try await item.loadTransferable(type: Data.self) { await library.importPhoto(data, folder: folder?.id) }
+                    guard let data = try await item.loadTransferable(type: Data.self) else {
+                        library.error = "Photos could not open this image. Try choosing it again or importing an image from Files."
+                        return
+                    }
+                    await library.importPhoto(data, folder: folder?.id)
                 } catch { library.error = error.localizedDescription }
-                photo = nil
             }
         }
         .confirmationDialog("Delete from iPhone?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { document in
@@ -208,7 +215,7 @@ struct DocumentsView: View {
 
     @ViewBuilder private var importMenuItems: some View {
         Button("Import from Files", systemImage: "folder") { importing = true }
-        PhotosPicker(selection: $photo, matching: .images) { Label("Import Photo", systemImage: "photo") }
+        Button("Import Photo", systemImage: "photo") { pickingPhoto = true }
         if folder == nil {
             Divider()
             Button("New Folder", systemImage: "folder.badge.plus") { text = ""; addingFolder = true }
@@ -397,10 +404,12 @@ struct DocumentThumbnail: View {
 
 /// Subtle press feedback for cards.
 struct CardButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
-            .animation(NeptuneMotion.quick, value: configuration.isPressed)
+            .animation(NeptuneMotion.adaptive(reduceMotion, NeptuneMotion.quick), value: configuration.isPressed)
     }
 }

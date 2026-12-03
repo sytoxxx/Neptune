@@ -15,7 +15,7 @@ struct DocumentViewer: View {
 
     @State private var manifest: Manifest?
     @State private var position = Position()
-    @State private var drag = CGSize.zero
+    @GestureState private var drag = CGSize.zero
     @State private var pendingSave: Task<Void, Never>?
     @State private var controls = true
     @State private var adjustments = false
@@ -25,7 +25,7 @@ struct DocumentViewer: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.black
+                NeptuneColor.abyss
                 // The document is never drawn while hidden, dimmed (Always On) or inactive.
                 if privacy.hidden || dimmed || phase != .active {
                     PrivacyClock(canResume: phase == .active && !dimmed,
@@ -83,21 +83,17 @@ struct DocumentViewer: View {
             .contrast(contrast)
             .contentShape(Rectangle())
             .gesture(DragGesture()
-                .onChanged { value in drag = value.translation; privacy.touch() }
+                .updating($drag) { value, offset, _ in offset = value.translation }
+                .onChanged { _ in privacy.touch() }
                 .onEnded { value in
                     let p = clamped(CGSize(width: CGFloat(position.x) + value.translation.width,
                                            height: CGFloat(position.y) + value.translation.height),
                                     page: page, scale: scale, viewport: viewport)
                     position.x = Double(p.width); position.y = Double(p.height)
-                    drag = .zero
                     persist()
                 })
             .onTapGesture(count: 2) {
-                withAnimation(NeptuneMotion.adaptive(reduceMotion)) {
-                    position.zoom = position.zoom > 1.5 ? 1 : 3
-                    position.x = 0; position.y = 0
-                }
-                privacy.touch(); persist()
+                toggleZoom()
             }
             .onTapGesture {
                 withAnimation(NeptuneMotion.adaptive(reduceMotion, NeptuneMotion.quick)) { controls.toggle() }
@@ -107,7 +103,8 @@ struct DocumentViewer: View {
             .digitalCrownRotation($position.zoom, from: 1, through: 8, by: 0.1, sensitivity: .low, isContinuous: false, isHapticFeedbackEnabled: true)
             .accessibilityElement()
             .accessibilityLabel("\(document.name), page \(position.page + 1) of \(manifest.pages.count)")
-            .accessibilityHint("Turn the Digital Crown to zoom. Double-tap to zoom in.")
+            .accessibilityHint("Turn the Digital Crown to zoom.")
+            .accessibilityAction(named: position.zoom > 1.5 ? "Zoom out" : "Zoom in") { toggleZoom() }
             .accessibilityAction(named: "Next page") { changePage(1) }
             .accessibilityAction(named: "Previous page") { changePage(-1) }
     }
@@ -132,9 +129,10 @@ struct DocumentViewer: View {
                     Text("\(position.page + 1) / \(pageCount)")
                         .font(.caption2.weight(.semibold).monospacedDigit())
                         .foregroundStyle(NeptuneColor.textPrimary)
-                        .padding(.horizontal, Space.xs + 2)
+                        .fixedSize(horizontal: true, vertical: false)
+                        .padding(.horizontal, Space.xs)
                         .padding(.vertical, Space.xxs + 1)
-                        .neptuneGlassCapsule()
+                        .neptuneGlassCapsule(tint: NeptuneColor.viewerControl)
                         .accessibilityLabel("Page \(position.page + 1) of \(pageCount)")
                     Spacer(minLength: 0)
                     ViewerButton(systemImage: "chevron.right", label: "Next page") { changePage(1) }
@@ -160,15 +158,28 @@ struct DocumentViewer: View {
                     Slider(value: $contrast, in: 0.7...1.8).accessibilityLabel("Contrast")
                 }
                 Button("Reset") { brightness = 0; contrast = 1 }
+                Button("Done") { adjustments = false }
             } footer: {
                 Text("Adjusts the page image, not the display.")
             }
         }
         .navigationTitle("Adjust")
+        .onChange(of: brightness) { _, _ in privacy.touch() }
+        .onChange(of: contrast) { _, _ in privacy.touch() }
         .onDisappear { privacy.touch() }
     }
 
     // MARK: Helpers
+
+    private func toggleZoom() {
+        withAnimation(NeptuneMotion.adaptive(reduceMotion)) {
+            position.zoom = position.zoom > 1.5 ? 1 : 3
+            position.x = 0
+            position.y = 0
+        }
+        privacy.touch()
+        persist()
+    }
 
     private func persist() {
         pendingSave?.cancel()
@@ -198,10 +209,12 @@ struct ViewerButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 13, weight: .semibold))
+                .font(NeptuneFont.watchControl)
                 .foregroundStyle(NeptuneColor.textPrimary)
-                .frame(width: 32, height: 32)
-                .neptuneGlassCapsule(interactive: true)
+                .frame(width: Space.xl, height: Space.xl)
+                .neptuneGlassCapsule(tint: NeptuneColor.viewerControl, interactive: true)
+                .frame(width: Space.touchTarget, height: Space.touchTarget)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -235,7 +248,7 @@ struct PrivacyClock: View {
         }
         .padding(.horizontal, Space.sm)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black)
+        .background(NeptuneColor.abyss)
     }
 }
 
@@ -284,7 +297,7 @@ private struct TileImage: View {
                 Image(systemName: "exclamationmark.triangle")
                     .accessibilityLabel("Unreadable tile")
             } else {
-                Color(white: 0.94)
+                NeptuneColor.paperLoading
             }
         }
         .task(id: request) {

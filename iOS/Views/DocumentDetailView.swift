@@ -1,5 +1,6 @@
 import SwiftUI
 import PDFKit
+import ImageIO
 
 struct DocumentDetailView: View {
     @EnvironmentObject var library: Library
@@ -141,11 +142,47 @@ struct DocumentPreview: View {
     var body: some View {
         if document.ext == "pdf" {
             PDFPreview(url: url)
-        } else if let image = UIImage(contentsOfFile: url.path) {
-            ZoomableImage(image: image)
         } else {
-            EmptyStateView(systemImage: "exclamationmark.triangle", title: "Can't open this image",
-                           message: "The file may be damaged. Delete it and import it again.")
+            ImageDocumentPreview(url: url)
+        }
+    }
+}
+
+private struct ImageDocumentPreview: View {
+    let url: URL
+
+    @State private var image: UIImage?
+    @State private var failed = false
+
+    var body: some View {
+        Group {
+            if let image {
+                ZoomableImage(image: image)
+            } else if failed {
+                EmptyStateView(systemImage: "exclamationmark.triangle", title: "Can't open this image",
+                               message: "The file may be damaged. Try importing another copy.")
+            } else {
+                ProgressView("Opening image")
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .task(id: url) {
+            image = nil
+            failed = false
+            let thumbnail = await Task.detached(priority: .userInitiated) { [url] in
+                guard let source = CGImageSourceCreateWithURL(url as CFURL, [
+                    kCGImageSourceShouldCache: false
+                ] as CFDictionary) else { return nil as CGImage? }
+                return CGImageSourceCreateThumbnailAtIndex(source, 0, [
+                    kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceCreateThumbnailWithTransform: true,
+                    kCGImageSourceShouldCacheImmediately: true,
+                    kCGImageSourceThumbnailMaxPixelSize: 3072
+                ] as CFDictionary)
+            }.value
+            guard !Task.isCancelled else { return }
+            if let thumbnail { image = UIImage(cgImage: thumbnail) }
+            else { failed = true }
         }
     }
 }

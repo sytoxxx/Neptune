@@ -82,7 +82,6 @@ struct ConnectionCard: View {
                     Image(systemName: "applewatch")
                         .font(.title2.weight(.medium))
                         .foregroundStyle(tint)
-                        .symbolEffect(.pulse, isActive: link == .activating)
                 }
                 .frame(width: 56, height: 56)
                 VStack(alignment: .leading, spacing: 3) {

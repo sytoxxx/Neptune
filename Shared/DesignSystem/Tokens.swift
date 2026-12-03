@@ -29,6 +29,8 @@ enum NeptuneColor {
     static let success = Color(hex: 0x3AD5A8)
     static let warning = Color(hex: 0xFFB84D)
     static let danger = Color(hex: 0xFF5C70)
+    static let viewerControl = deep.opacity(0.65)
+    static let paperLoading = Color(white: 0.94)
 }
 
 extension Color {
@@ -50,6 +52,7 @@ enum Space {
     static let lg: CGFloat = 24
     static let xl: CGFloat = 32
     static let xxl: CGFloat = 48
+    static let touchTarget: CGFloat = 44
 }
 
 /// Continuous corner radii.
@@ -61,6 +64,7 @@ enum Radius {
 }
 
 enum NeptuneFont {
+    static let watchControl = Font.system(size: 13, weight: .semibold)
     /// Small uppercase label above a title or section ("LIBRARY", "ON APPLE WATCH").
     static var eyebrow: Font {
         #if os(watchOS)

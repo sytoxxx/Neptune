@@ -31,6 +31,14 @@ Xcode 27.2 and iOS/watchOS 27.2 simulator SDKs.
 | iPhone 17, iOS 27.2 | Phase 1 screenshots cover onboarding, empty library, Watch tab and settings. Phase 2 opened the Files picker. The synthetic PDF was unavailable in the picker during that attempt. |
 | watchOS 27.2 | Series 12 (42 mm) and Ultra 4 (49 mm) launched and the empty library was reviewed on both. Screenshots are in `docs/screenshots/`. End-to-end transfer still requires paired hardware. |
 
+## Release candidate verification on December 3, 2026
+
+Xcode 27.2 with iOS and watchOS 27.2 SDKs. Both unsigned simulator builds succeeded and all 41 Swift package tests passed. Xcode may report skipped AppIntents metadata extraction during a fresh build. New regression coverage verifies PNG and JPEG rendering, rejection of mismatched image payloads, recovery after deletion, and launch cleanup that preserves originals and metadata.
+
+An isolated iPhone 17 simulator test host ran the production library code on iOS 27.2. All 18 scenario assertions passed, covering PDF, PNG and JPEG ingestion, preservation of original PNG photo bytes, corrupt PDF and unsupported file rejection, rename, folder organization, a valid pending Watch archive, process restart, and deletion. The host sent no simulated delivery acknowledgement. Reproduce the checks with `scripts/qa/RunLibrarySimulatorQA.zsh <booted-iPhone-simulator-UUID>`. The System Photos and Files picker flows are separate checks.
+
+On watchOS 27.2 the Series 12 (42 mm) opened a two-page synthetic document without a connected companion. Page navigation, double-tap zoom, pan, simulated Crown rotation, brightness and contrast, and manual hide and resume were exercised. After termination and relaunch, the reader restored page 2 and its framing. The Ultra 4 (49 mm) displayed the fixture and privacy layout. The [fixture setup](docs/WATCH-SIMULATOR-QA.md) seeds simulator-local documents and sends no transfer messages.
+
 ## Simulator limits
 
 WatchConnectivity file transfer between paired simulators is unreliable, and Core Motion has no

@@ -11,6 +11,6 @@ App Lock removes library UI from the view hierarchy while locked and uses a scen
 when inactive. The transfer message format and deployment targets remain compatible with phase 1.
 
 See [TESTING.md](TESTING.md) for the latest verification and the hardware checklist,
-[README.md](README.md) for installation, and [TASKS.md](TASKS.md) for remaining work.
+[INSTALLATION.md](INSTALLATION.md) and [INSTALLATION-DE.md](INSTALLATION-DE.md) for installation, and [TASKS.md](TASKS.md) for remaining work.
 Physical iPhone and Apple Watch verification remains pending. The separate original product
 specification was unavailable, so phase 2 used [SPECIFICATION.md](SPECIFICATION.md).

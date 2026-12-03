@@ -6,7 +6,7 @@
 |---|---|---|
 | Neptune (iOS 17+) | `Neptune.app` | `Shared/`, `iOS/` |
 | Neptune Watch (watchOS 10+) | `Neptune Watch.app`, embedded at `Neptune.app/Watch` | `Shared/`, `Watch/` |
-| `NeptuneCore` (SwiftPM, macOS, tests only) | — | `Shared/Models.swift`, `Archive.swift`, `Storage.swift` |
+| `NeptuneCore` (SwiftPM, macOS, tests only) | — | `Shared/` models, storage, renderer, archive, tile cache and transfer state |
 
 The project uses Xcode 16 **folder-synchronized groups** (`objectVersion 77`). Any file added to
 `Shared/`, `iOS/` or `Watch/` is compiled automatically — do not hand-edit `project.pbxproj` to add
@@ -41,7 +41,7 @@ Pattern: SwiftUI + `ObservableObject` view models (`Library`, `WatchLibrary`, `A
 
 ```
 Files / Photos ─▶ Library.importFile / importPhoto
-                    copies original to Application Support/Neptune/<id>.<ext>, validates
+                    copies original to Application Support/Neptune/<id>.<ext>, validates and commits metadata
 User taps Send ─▶ Library.send
                     revision = max(rev+1, now ms)
                     Renderer.build → tiles → Archive.write → <id>-<rev>.neptune
@@ -77,6 +77,8 @@ Both devices: `Application Support/Neptune/`, excluded from backup,
 `FileProtectionType.completeUntilFirstUserAuthentication` (so queued transfers can be handled while
 the device is locked after first unlock).
 
+- Failed imports leave the library unchanged. The photo picker preserves supported original encodings and embedded orientation.
+- Recovery snapshots advance before destructive deletion. Launch cleanup removes only recognized staging names.
 - iPhone: `library.json` (`LibraryState`), originals `<id>.<ext>`, packages `<id>-<rev>.neptune`.
 - Watch: `watch.json` (`WatchState`) selects `<id>-<revision>.tiles/` with its manifest and tiles. Existing `<id>/` directories remain readable. The previous revision survives metadata commit for backup recovery. Explicit removal deletes tile revisions up to the tombstone.
 

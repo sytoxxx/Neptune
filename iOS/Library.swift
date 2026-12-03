@@ -1,6 +1,7 @@
 import SwiftUI
 import Combine
 import UniformTypeIdentifiers
+import ImageIO
 
 /// Fine-grained transfer state reported by the transfer pipeline.
 enum TransferStatus: Equatable {
@@ -29,7 +30,8 @@ enum SyncPhase: Equatable {
 @MainActor final class Library: ObservableObject {
     @Published var state = LibraryState()
     @Published var error: String?
-    @Published var busy = false
+    @Published private var activeOperations = 0
+    var busy: Bool { activeOperations > 0 }
     @Published var busyMessage = "Preparing document…"
     @Published var status: [UUID: TransferStatus] = [:]
     let storage: Storage?
@@ -41,6 +43,7 @@ enum SyncPhase: Equatable {
         do {
             let local = try Storage()
             let loaded = try local.load(LibraryState.self, "library.json", fallback: LibraryState())
+            local.removeAbandonedWork()
             storage = local
             state = loaded.state
             if loaded.recovered { error = "Neptune restored the last available library backup. Recent changes may be missing." }
@@ -113,50 +116,60 @@ enum SyncPhase: Equatable {
     // MARK: Import
 
     func importFile(_ url: URL, folder: UUID?) async {
-        guard let storage else { return }
-        busyMessage = "Preparing \(url.deletingPathExtension().lastPathComponent)…"
-        busy = true; defer { busy = false }
+        let name = url.deletingPathExtension().lastPathComponent
         let ext = url.pathExtension.lowercased()
         guard ["pdf", "png", "jpg", "jpeg"].contains(ext) else { error = NeptuneError.invalid.localizedDescription; return }
-        var d = Document(name: String(url.deletingPathExtension().lastPathComponent.prefix(200)), ext: ext, folder: folder, revision: 1, importedAt: Date())
-        do {
-            let dest = storage.original(d), package = storage.package(d), input = url, document = d
-            // Copy, validate and render off the main actor; the render proves the file is readable.
-            let result = try await Task.detached(priority: .userInitiated) {
-                let accessed = input.startAccessingSecurityScopedResource()
-                defer { if accessed { input.stopAccessingSecurityScopedResource() } }
-                let size = (try FileManager.default.attributesOfItem(atPath: input.path)[.size] as? NSNumber)?.int64Value ?? 0
-                guard size > 0, size <= Archive.maxBytes else { throw NeptuneError.limit }
-                do {
-                    try FileManager.default.copyItem(at: input, to: dest)
-                    try storage.protect(dest)
-                    let m = try Renderer.build(document: document, original: dest, output: package)
-                    try storage.protect(package)
-                    return m
-                } catch {
-                    try? FileManager.default.removeItem(at: dest)
-                    try? FileManager.default.removeItem(at: package)
-                    throw error
-                }
-            }.value
-            d.pages = result.pages.count
-            try? FileManager.default.removeItem(at: storage.package(d))
-            state.documents.append(d)
-            save()
-        } catch {
-            self.error = error.localizedDescription
+        await importDocument(name: name, ext: ext, folder: folder) { destination in
+            let accessed = url.startAccessingSecurityScopedResource()
+            defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+            guard values.isRegularFile == true, let size = values.fileSize, size > 0 else { throw NeptuneError.invalid }
+            guard size <= Archive.maxBytes else { throw NeptuneError.limit }
+            try FileManager.default.copyItem(at: url, to: destination)
         }
     }
 
     func importPhoto(_ data: Data, folder: UUID?) async {
+        guard data.count <= Archive.maxBytes else { error = NeptuneError.limit.localizedDescription; return }
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let identifier = CGImageSourceGetType(source),
+              let type = UTType(identifier as String),
+              [.jpeg, .png, .heic, .heif].contains(type),
+              let ext = type.preferredFilenameExtension else {
+            error = NeptuneError.invalid.localizedDescription
+            return
+        }
+        await importDocument(name: "Photo-\(UUID().uuidString.prefix(8))", ext: ext, folder: folder) { destination in
+            try data.write(to: destination, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        }
+    }
+
+    private func importDocument(name: String, ext: String, folder: UUID?,
+                                copy: @escaping @Sendable (URL) throws -> Void) async {
         guard let storage else { return }
-        let file = storage.url("Photo-\(UUID().uuidString.prefix(8)).jpg")
+        busyMessage = "Preparing \(name)…"
+        activeOperations += 1
+        defer { activeOperations -= 1 }
+        var document = Document(name: String(name.prefix(200)), ext: ext, folder: folder, revision: 1, importedAt: Date())
+        let candidate = document
+        let destination = storage.original(candidate)
+        let package = storage.package(candidate)
+        defer { try? FileManager.default.removeItem(at: package) }
         do {
-            guard let img = UIImage(data: data), let jpeg = img.jpegData(compressionQuality: 0.98) else { throw NeptuneError.invalid }
-            try jpeg.write(to: file)
-            defer { try? FileManager.default.removeItem(at: file) }
-            await importFile(file, folder: folder)
+            let manifest = try await Task.detached(priority: .userInitiated) {
+                try copy(destination)
+                try storage.protect(destination)
+                let size = try destination.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                guard size <= Archive.maxBytes else { throw NeptuneError.limit }
+                return try Renderer.build(document: candidate, original: destination, output: package)
+            }.value
+            document.pages = manifest.pages.count
+            if !state.folders.contains(where: { $0.id == folder }) { document.folder = nil }
+            var updated = state
+            updated.documents.append(document)
+            if !commit(updated) { try? FileManager.default.removeItem(at: destination) }
         } catch {
+            try? FileManager.default.removeItem(at: destination)
             self.error = error.localizedDescription
         }
     }
@@ -168,7 +181,7 @@ enum SyncPhase: Equatable {
     func send(_ document: Document) async {
         guard !busy, let storage else { return }
         busyMessage = "Preparing for Apple Watch…"
-        busy = true; defer { busy = false }
+        activeOperations += 1; defer { activeOperations -= 1 }
         guard let index = state.documents.firstIndex(where: { $0.id == document.id }) else { return }
         var d = state.documents[index]
         d.revision = max(d.revision, state.removals[d.id.uuidString] ?? 0) + 1
@@ -325,8 +338,10 @@ enum SyncPhase: Equatable {
         if let pending { connection.cancel(pending) }
         status.removeValue(forKey: d.id)
         if let storage {
-            do { try FileManager.default.removeItem(at: storage.original(d)) }
-            catch { self.error = error.localizedDescription }
+            do {
+                try storage.checkpoint(updated, "library.json")
+                try FileManager.default.removeItem(at: storage.original(d))
+            } catch { self.error = error.localizedDescription }
         }
     }
 
