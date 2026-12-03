@@ -16,6 +16,7 @@ struct DocumentViewer: View {
     @State private var manifest: Manifest?
     @State private var position = Position()
     @State private var drag = CGSize.zero
+    @State private var pendingSave: Task<Void, Never>?
     @State private var controls = true
     @State private var adjustments = false
     @AppStorage("viewerBrightness") private var brightness = 0.0
@@ -31,7 +32,7 @@ struct DocumentViewer: View {
                                  resume: { privacy.restore(library.state.settings) },
                                  close: { dismiss() })
                 } else if let manifest, manifest.pages.indices.contains(position.page), let storage = library.storage {
-                    page(manifest: manifest, directory: storage.directory(document.id), viewport: geo.size)
+                    page(manifest: manifest, directory: library.directory(for: document) ?? storage.directory(document.id), viewport: geo.size)
                     if controls { controlsOverlay(pageCount: manifest.pages.count) }
                 } else {
                     EmptyStateView(systemImage: "exclamationmark.triangle", title: "Unavailable",
@@ -50,7 +51,15 @@ struct DocumentViewer: View {
             privacy.start(library.state.settings)
         }
         .onDisappear { persist(); privacy.stop() }
-        .onChange(of: position.zoom) { _, _ in privacy.touch(); persist() }
+        .onChange(of: position.zoom) { _, _ in
+            privacy.touch()
+            pendingSave?.cancel()
+            pendingSave = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(450))
+                guard !Task.isCancelled else { return }
+                persist()
+            }
+        }
         .onChange(of: dimmed) { _, value in if value && library.state.settings.hideOnWristDown { persist(); privacy.hide() } }
         .onChange(of: phase) { _, value in if value != .active { persist(); privacy.hide() } }
         .onChange(of: privacy.hidden) { _, hidden in if hidden { adjustments = false; persist() } }
@@ -162,7 +171,9 @@ struct DocumentViewer: View {
     // MARK: Helpers
 
     private func persist() {
-        if library.state.documents.contains(where: { $0.id == document.id }) { library.remember(document.id, position) }
+        pendingSave?.cancel()
+        pendingSave = nil
+        if library.state.documents.contains(where: { $0.id == document.id && $0.revision == document.revision }) { library.remember(document.id, position) }
     }
 
     private func changePage(_ step: Int) {
@@ -229,6 +240,7 @@ struct PrivacyClock: View {
 }
 
 struct TilePage: View {
+    @Environment(\.displayScale) private var displayScale
     let page: Page
     let index: Int
     let directory: URL
@@ -247,7 +259,8 @@ struct TilePage: View {
                                   width: CGFloat(min(Page.tile, page.width - col * Page.tile)) * scale,
                                   height: CGFloat(min(Page.tile, page.height - row * Page.tile)) * scale)
                 if rect.intersects(CGRect(origin: .zero, size: viewport)) {
-                    TileImage(url: directory.appendingPathComponent(page.tileName(index, row, col)))
+                    TileImage(request: TileRequest(url: directory.appendingPathComponent(page.tileName(index, row, col)),
+                                                  displayPixels: max(rect.width, rect.height) * displayScale))
                         .frame(width: rect.width, height: rect.height)
                         .position(x: rect.midX, y: rect.midY)
                 }
@@ -258,25 +271,27 @@ struct TilePage: View {
     }
 }
 
-struct TileImage: View {
-    let url: URL
+private struct TileImage: View {
+    let request: TileRequest
     @State private var image: CGImage?
+    @State private var failed = false
 
     var body: some View {
         Group {
             if let image {
                 Image(decorative: image, scale: 1).resizable()
+            } else if failed {
+                Image(systemName: "exclamationmark.triangle")
+                    .accessibilityLabel("Unreadable tile")
             } else {
                 Color(white: 0.94)
             }
         }
-        .task(id: url) {
-            image = nil
-            let file = url
-            image = await Task.detached(priority: .userInitiated) {
-                guard let src = CGImageSourceCreateWithURL(file as CFURL, nil) else { return nil as CGImage? }
-                return CGImageSourceCreateImageAtIndex(src, 0, nil)
-            }.value
+        .task(id: request) {
+            let decoded = await TileCache.shared.image(for: request)
+            guard !Task.isCancelled else { return }
+            image = decoded
+            failed = decoded == nil
         }
     }
 }

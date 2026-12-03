@@ -19,6 +19,7 @@ struct DocumentsView: View {
     @State private var photo: PhotosPickerItem?
     @State private var renaming: Document?
     @State private var renamingFolder: Folder?
+    @State private var deleting: Document?
     @State private var addingFolder = false
     @State private var text = ""
 
@@ -57,7 +58,9 @@ struct DocumentsView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.pdf, .png, .jpeg], allowsMultipleSelection: true) { result in
             switch result {
             case .success(let urls): Task { for url in urls { await library.importFile(url, folder: folder?.id) } }
-            case .failure(let e): library.error = e.localizedDescription
+            case .failure(let e):
+                let error = e as NSError
+                if error.domain != NSCocoaErrorDomain || error.code != NSUserCancelledError { library.error = e.localizedDescription }
             }
         }
         .onChange(of: photo) { _, item in
@@ -68,6 +71,11 @@ struct DocumentsView: View {
                 } catch { library.error = error.localizedDescription }
                 photo = nil
             }
+        }
+        .confirmationDialog("Delete from iPhone?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { document in
+            Button("Delete from iPhone", role: .destructive) { library.delete(document) }
+        } message: { document in
+            Text("Delete “\(document.name)” from this iPhone? The Apple Watch copy is kept.")
         }
         .alert("Rename document", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $text)
@@ -216,7 +224,7 @@ struct DocumentsView: View {
             ForEach(library.state.folders) { f in Button(f.name) { library.move(d, f.id) } }
         }
         Divider()
-        Button("Delete from iPhone", systemImage: "trash", role: .destructive) { library.delete(d) }
+        Button("Delete from iPhone", systemImage: "trash", role: .destructive) { deleting = d }
     }
 }
 

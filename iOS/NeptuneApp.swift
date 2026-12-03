@@ -26,6 +26,24 @@ struct RootView: View {
     @State private var tab: AppTab = .library
 
     var body: some View {
+        Group {
+            if lock.isLocked {
+                LockScreen()
+            } else if library.storage == nil {
+                ContentUnavailableView("Library unavailable", systemImage: "externaldrive.badge.exclamationmark",
+                                       description: Text(library.error ?? "Close and reopen Neptune to retry recovery."))
+            } else {
+                libraryTabs
+            }
+        }
+        .background { SnapshotCover() }
+        .onChange(of: phase) { _, newPhase in
+            if newPhase == .background { lock.lockIfEnabled() }
+            if newPhase == .active { library.refreshWatch() }
+        }
+    }
+
+    private var libraryTabs: some View {
         TabView(selection: $tab) {
             NavigationStack { DocumentsView(folder: nil) }
                 .tabItem { Label("Library", systemImage: "square.stack.3d.up") }
@@ -46,18 +64,6 @@ struct RootView: View {
             }
         }
         .animation(NeptuneMotion.adaptive(reduceMotion), value: library.busy)
-        // App Lock covers content while locked and the scene is active.
-        .overlay {
-            if lock.isLocked && phase == .active { LockScreen() }
-        }
-        // Content is never visible in the app switcher snapshot.
-        .overlay {
-            if phase != .active { PrivacyShield() }
-        }
-        .onChange(of: phase) { _, newPhase in
-            if newPhase == .background { lock.lockIfEnabled() }
-            if newPhase == .active { library.refreshWatch() }
-        }
         .fullScreenCover(isPresented: Binding(get: { !onboarded }, set: { if !$0 { onboarded = true } })) {
             OnboardingView { onboarded = true }
         }
@@ -121,6 +127,7 @@ struct PrivacyShield: View {
 }
 
 struct LockScreen: View {
+    @Environment(\.scenePhase) private var phase
     @EnvironmentObject var lock: AppLock
 
     var body: some View {
@@ -154,6 +161,37 @@ struct LockScreen: View {
                 .padding(.bottom, Space.xl)
             }
         }
-        .task { await lock.unlock() }
+        .onChange(of: phase, initial: true) { _, phase in
+            if phase == .active { Task { await lock.unlockAutomatically() } }
+        }
+    }
+}
+
+// A scene-local window also covers app-owned sheets, alerts and document pickers.
+private struct SnapshotCover: UIViewRepresentable {
+    func makeUIView(context: Context) -> CoverAnchor { CoverAnchor() }
+    func updateUIView(_ uiView: CoverAnchor, context: Context) {}
+
+    final class CoverAnchor: UIView {
+        private var cover: UIWindow?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            cover?.isHidden = true
+            cover = nil
+            guard let scene = window?.windowScene else { return }
+            let shield = UIWindow(windowScene: scene)
+            shield.windowLevel = .alert + 1
+            shield.rootViewController = UIHostingController(rootView: PrivacyShield().preferredColorScheme(.dark))
+            shield.isHidden = scene.activationState == .foregroundActive
+            cover = shield
+            let center = NotificationCenter.default
+            center.addObserver(self, selector: #selector(hideContent), name: UIScene.willDeactivateNotification, object: scene)
+            center.addObserver(self, selector: #selector(showContent), name: UIScene.didActivateNotification, object: scene)
+        }
+
+        @objc private func hideContent() { cover?.isHidden = false }
+        @objc private func showContent() { cover?.isHidden = true }
     }
 }

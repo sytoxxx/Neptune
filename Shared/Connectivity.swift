@@ -11,7 +11,7 @@ enum LinkState: Equatable {
     case ready              // files can be queued
 }
 
-final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
+@MainActor final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var ready = false
     @Published private(set) var link: LinkState = .activating
     @Published private(set) var progress: [UUID: Double] = [:]
@@ -19,6 +19,7 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
     var receivedFile: ((URL, [String: Any]) -> Void)?
     var receivedInfo: (([String: Any]) -> Void)?
     var finished: ((UUID, Int64, Error?) -> Void)?
+    var settingsFailed: (() -> Void)?
     var activated: (() -> Void)?
     private var timer: Timer?
     private let session = WCSession.default
@@ -28,7 +29,7 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
         #if os(iOS)
         // Only the iPhone sends files, so only it polls transfer progress. The Watch refreshes on
         // delegate callbacks instead, which keeps it from waking every 0.75 s.
-        timer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in self?.refresh() }
+        timer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in Task { @MainActor in self?.refresh() } }
         #endif
     }
     private func refresh() {
@@ -48,9 +49,15 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
         if progress != p { progress = p }
         let ids = Set(p.keys); if outstandingIDs != ids { outstandingIDs = ids }
     }
+    func isOutstanding(_ document: Document) -> Bool {
+        session.outstandingFileTransfers.contains {
+            ($0.file.metadata?["id"] as? String) == document.id.uuidString &&
+            ($0.file.metadata?["revision"] as? NSNumber)?.int64Value == document.revision
+        }
+    }
     @discardableResult func send(_ file: URL, document: Document) -> Bool {
         refresh(); guard ready else { return false }
-        if session.outstandingFileTransfers.contains(where: { ($0.file.metadata?["id"] as? String) == document.id.uuidString && ($0.file.metadata?["revision"] as? NSNumber)?.int64Value == document.revision }) { return true }
+        if isOutstanding(document) { return true }
         session.transferFile(file, metadata: ["id": document.id.uuidString, "revision": NSNumber(value: document.revision)]); refresh(); return true
     }
     /// Cancels the queued transfer of exactly this revision, if one is still outstanding.
@@ -67,20 +74,24 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
     @discardableResult func info(_ info: [String: Any]) -> Bool {
         guard session.activationState == .activated else { return false }; session.transferUserInfo(info); return true
     }
-    func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) { DispatchQueue.main.async { self.refresh(); self.activated?() } }
+    nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) { DispatchQueue.main.async { self.refresh(); self.activated?() } }
     #if os(iOS)
-    func sessionDidBecomeInactive(_ session: WCSession) { DispatchQueue.main.async { self.ready = false; self.link = .activating } }
-    func sessionDidDeactivate(_ session: WCSession) { session.activate() }
-    func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.refresh(); self.activated?() } }
+    nonisolated func sessionDidBecomeInactive(_ session: WCSession) { DispatchQueue.main.async { self.ready = false; self.link = .activating } }
+    nonisolated func sessionDidDeactivate(_ session: WCSession) { session.activate() }
+    nonisolated func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.refresh(); self.activated?() } }
     #endif
-    func session(_ session: WCSession, didReceive file: WCSessionFile) {
+    nonisolated func session(_ session: WCSession, didReceive file: WCSessionFile) {
         let temp = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let metadata = file.metadata ?? [:]
         do { try FileManager.default.moveItem(at: file.fileURL, to: temp); if let storage = try? Storage() { try storage.protect(temp) }; DispatchQueue.main.async { self.receivedFile?(temp, metadata); if self.receivedFile == nil { try? FileManager.default.removeItem(at: temp) } } }
         catch { try? FileManager.default.removeItem(at:temp); DispatchQueue.main.async { self.receivedInfo?(["kind":"receiveError", "id": metadata["id"] ?? "", "revision":metadata["revision"] ?? 0]); _ = self.info(["kind":"reject", "id": metadata["id"] ?? "", "revision":metadata["revision"] ?? 0]) } }
     }
-    func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) { DispatchQueue.main.async { self.receivedInfo?(userInfo) } }
-    func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+    nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any] = [:]) { DispatchQueue.main.async { self.receivedInfo?(userInfo) } }
+    nonisolated func session(_ session: WCSession, didFinish userInfoTransfer: WCSessionUserInfoTransfer, error: Error?) {
+        guard error != nil, userInfoTransfer.userInfo["kind"] as? String == "settings" else { return }
+        DispatchQueue.main.async { self.settingsFailed?() }
+    }
+    nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
         guard let s = fileTransfer.file.metadata?["id"] as? String, let id = UUID(uuidString: s), let r = fileTransfer.file.metadata?["revision"] as? NSNumber else { return }
         DispatchQueue.main.async { self.refresh(); self.finished?(id, r.int64Value, error) }
     }

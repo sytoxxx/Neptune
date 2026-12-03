@@ -13,9 +13,11 @@ enum Archive {
     static func write(_ manifest: Manifest, tiles: URL, to output: URL) throws {
         guard manifest.valid else { throw NeptuneError.invalid }
         let fm = FileManager.default
-        try? fm.removeItem(at: output)
-        guard fm.createFile(atPath: output.path, contents: nil) else { throw NeptuneError.invalid }
-        let handle = try FileHandle(forWritingTo: output); defer { try? handle.close() }
+        let staging = output.deletingLastPathComponent().appendingPathComponent("archive-\(UUID().uuidString).tmp")
+        defer { try? fm.removeItem(at: staging) }
+        guard fm.createFile(atPath: staging.path, contents: nil) else { throw NeptuneError.invalid }
+        let handle = try FileHandle(forWritingTo: staging)
+        defer { try? handle.close() }
         var total = 0
         func put(_ data: Data) throws {
             total += data.count + 8
@@ -28,6 +30,11 @@ enum Archive {
         try put(JSONEncoder().encode(manifest))
         for name in manifest.filenames { try put(Data(contentsOf: tiles.appendingPathComponent(name))) }
         try handle.synchronize()
+        if fm.fileExists(atPath: output.path) {
+            _ = try fm.replaceItemAt(output, withItemAt: staging)
+        } else {
+            try fm.moveItem(at: staging, to: output)
+        }
     }
     static func unpack(_ input: URL, to directory: URL) throws -> Manifest {
         let fm = FileManager.default

@@ -43,7 +43,20 @@ import LocalAuthentication
         }
     }
 
-    func lockIfEnabled() { if isEnabled { isLocked = true } }
+    private var prompted = false
+    private var lockGeneration = 0
+
+    func lockIfEnabled() {
+        lockGeneration += 1
+        prompted = false
+        if isEnabled { isLocked = true }
+    }
+
+    func unlockAutomatically() async {
+        guard !prompted, !authenticating else { return }
+        prompted = true
+        await unlock()
+    }
 
     /// Turns the lock on only after the owner authenticates once, so it can't lock them out.
     func enable() async -> Bool {
@@ -62,7 +75,8 @@ import LocalAuthentication
 
     func unlock() async {
         guard isLocked else { return }
-        if await authenticate(reason: "Unlock your Neptune documents") {
+        let generation = lockGeneration
+        if await authenticate(reason: "Unlock your Neptune documents"), generation == lockGeneration {
             isLocked = false
             message = nil
         }

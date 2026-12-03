@@ -2,20 +2,6 @@ import SwiftUI
 import Combine
 import UniformTypeIdentifiers
 
-/// Everything the iPhone persists in `library.json`.
-struct LibraryState: Codable {
-    var documents: [Document] = []
-    var folders: [Folder] = []
-    /// Documents whose current revision has been queued but not yet acknowledged by the Watch.
-    var pending: [Document] = []
-    /// The Watch's last reported inventory (confirmed copies).
-    var watch: [Document] = []
-    /// Removal requests not yet confirmed by the Watch: document id → removal revision.
-    var removals: [String: Int64] = [:]
-    var settings = PrivacySettings()
-    var settingsPending = true
-}
-
 /// Fine-grained transfer state reported by the transfer pipeline.
 enum TransferStatus: Equatable {
     case queued, transferring, awaitingConfirmation, retrying, rejected
@@ -26,7 +12,7 @@ enum TransferStatus: Equatable {
         case .transferring: return "Sending"
         case .awaitingConfirmation: return "Confirming on Watch"
         case .retrying: return "Retrying"
-        case .rejected: return "Watch rejected the file — retrying"
+        case .rejected: return "Transfer stopped — tap Retry"
         }
     }
 }
@@ -46,30 +32,36 @@ enum SyncPhase: Equatable {
     @Published var busy = false
     @Published var busyMessage = "Preparing document…"
     @Published var status: [UUID: TransferStatus] = [:]
-    /// When WatchConnectivity reported a revision delivered. Not re-sent while the ack is awaited.
-    private var deliveredAt: [UUID: Date] = [:]
-    /// Rejections per document since the last explicit send. Retrying stops at `maxRejections`.
-    private var rejections: [UUID: Int] = [:]
-    private static let ackTimeout: TimeInterval = 10 * 60
-    private static let maxRejections = 3
     let storage: Storage?
     let connection = Connectivity()
     private var observer: AnyCancellable?
     private var retry: Timer?
 
     init() {
-        storage = try? Storage()
-        if let storage {
-            state = storage.load(LibraryState.self, "library.json", fallback: LibraryState())
-        } else {
-            error = "Local storage is unavailable."
+        do {
+            let local = try Storage()
+            let loaded = try local.load(LibraryState.self, "library.json", fallback: LibraryState())
+            storage = local
+            state = loaded.state
+            if loaded.recovered { error = "Neptune restored the last available library backup. Recent changes may be missing." }
+        } catch {
+            storage = nil
+            self.error = error.localizedDescription
+            return
         }
         observer = connection.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
         connection.receivedInfo = { [weak self] info in self?.receive(info) }
         connection.finished = { [weak self] id, revision, error in
             guard let self, self.state.pending.contains(where: { $0.id == id && $0.revision == revision }) else { return }
-            if error == nil { self.deliveredAt[id] = Date(); self.status[id] = .awaitingConfirmation }
-            else { self.deliveredAt.removeValue(forKey: id); self.status[id] = .retrying }
+            var attempt = self.state.transfers?[id] ?? TransferAttempt()
+            attempt.awaitUntil = error == nil ? Date().addingTimeInterval(600) : nil
+            self.state.recordAttempt(attempt, for: id)
+            self.status[id] = error == nil ? .awaitingConfirmation : .retrying
+            self.save()
+        }
+        connection.settingsFailed = { [weak self] in
+            self?.state.settingsPending = true
+            self?.save()
         }
         connection.activated = { [weak self] in
             self?.flush()
@@ -106,6 +98,16 @@ enum SyncPhase: Equatable {
 
     func save() {
         do { try storage?.save(state, "library.json") } catch { self.error = error.localizedDescription }
+    }
+
+    /// Publish metadata before cancelling a queued operation or deleting its backing files.
+    private func commit(_ updated: LibraryState) -> Bool {
+        guard let storage else { return false }
+        do {
+            try storage.save(updated, "library.json")
+            state = updated
+            return true
+        } catch { self.error = error.localizedDescription; return false }
     }
 
     // MARK: Import
@@ -169,7 +171,9 @@ enum SyncPhase: Equatable {
         busy = true; defer { busy = false }
         guard let index = state.documents.firstIndex(where: { $0.id == document.id }) else { return }
         var d = state.documents[index]
-        d.revision = max(d.revision + 1, Int64(Date().timeIntervalSince1970 * 1000))
+        d.revision = max(d.revision, state.removals[d.id.uuidString] ?? 0) + 1
+        d.revision = max(d.revision, Int64(Date().timeIntervalSince1970 * 1000))
+        let removalAtStart = state.removals[d.id.uuidString]
         let next = d
         do {
             let manifest = try await Task.detached(priority: .userInitiated) {
@@ -178,17 +182,26 @@ enum SyncPhase: Equatable {
                 return m
             }.value
             d.pages = manifest.pages.count
-            guard let i = state.documents.firstIndex(where: { $0.id == d.id }) else { return }
-            state.documents[i] = d
-            state.pending.removeAll { $0.id == d.id }
-            state.pending.append(d)
-            state.removals.removeValue(forKey: d.id.uuidString)
+            guard let i = state.documents.firstIndex(where: { $0.id == d.id }), state.removals[d.id.uuidString] == removalAtStart else {
+                try? FileManager.default.removeItem(at: storage.package(d))
+                return
+            }
+            d.folder = state.documents[i].folder
+            d.name = state.documents[i].name
+            var updated = state
+            updated.documents[i] = d
+            let previous = updated.cancelPending(d.id)
+            updated.pending.append(d)
+            updated.removals.removeValue(forKey: d.id.uuidString)
+            guard commit(updated) else {
+                try? FileManager.default.removeItem(at: storage.package(d))
+                return
+            }
+            if let previous { connection.cancel(previous) }
             status[d.id] = .queued
-            deliveredAt.removeValue(forKey: d.id)
-            rejections.removeValue(forKey: d.id)
-            save()
             flush()
         } catch {
+            try? FileManager.default.removeItem(at: storage.package(next))
             self.error = error.localizedDescription
         }
     }
@@ -209,10 +222,13 @@ enum SyncPhase: Equatable {
             }
         }
         for d in state.pending {
-            // Delivered and waiting for the Watch to ack: don't queue the same package again.
-            if let at = deliveredAt[d.id], Date().timeIntervalSince(at) < Self.ackTimeout { continue }
-            // The Watch keeps refusing this revision (storage full, stale, corrupt): stop until the user resends.
-            if rejections[d.id, default: 0] >= Self.maxRejections { status[d.id] = .rejected; continue }
+            if connection.isOutstanding(d) { status[d.id] = .transferring; continue }
+            var attempt = state.transfers?[d.id] ?? TransferAttempt()
+            switch attempt.decision(at: Date()) {
+            case .wait: status[d.id] = .awaitingConfirmation; continue
+            case .stopped: status[d.id] = .rejected; continue
+            case .submit: break
+            }
             guard FileManager.default.fileExists(atPath: storage.package(d).path) else {
                 state.pending.removeAll { $0.id == d.id }
                 status.removeValue(forKey: d.id)
@@ -220,7 +236,21 @@ enum SyncPhase: Equatable {
                 save()
                 continue
             }
-            if connection.send(storage.package(d), document: d), status[d.id] == nil || status[d.id] == .queued { status[d.id] = .transferring }
+            let previous = attempt
+            attempt.submitted(at: Date())
+            state.recordAttempt(attempt, for: d.id)
+            do { try storage.save(state, "library.json") }
+            catch {
+                state.recordAttempt(previous, for: d.id)
+                self.error = error.localizedDescription
+                continue
+            }
+            if connection.send(storage.package(d), document: d) {
+                status[d.id] = .transferring
+            } else {
+                state.recordAttempt(previous, for: d.id)
+                save()
+            }
         }
         for (id, revision) in state.removals where !connection.hasOutstandingInfo(kind: "remove", id: id, revision: revision) {
             _ = connection.info(["kind": "remove", "id": id, "revision": NSNumber(value: revision)])
@@ -240,21 +270,32 @@ enum SyncPhase: Equatable {
         }
         guard let raw = info["id"] as? String, let id = UUID(uuidString: raw), let r = (info["revision"] as? NSNumber)?.int64Value else { return }
         if kind == "ack", let d = state.pending.first(where: { $0.id == id && $0.revision == r }) {
-            state.pending.removeAll { $0.id == id }
+            var updated = state
+            _ = updated.cancelPending(id)
+            updated.watch.removeAll { $0.id == id }
+            updated.watch.append(d)
+            guard commit(updated) else { return }
             if let storage, !connection.outstandingIDs.contains(id) { try? FileManager.default.removeItem(at: storage.package(d)) }
-            state.watch.removeAll { $0.id == id }
-            state.watch.append(d)
             status.removeValue(forKey: id)
+        } else if kind == "reject", state.pendingRevision(id, r) {
+            var attempt = state.transfers?[id] ?? TransferAttempt()
+            attempt.awaitUntil = nil
+            state.recordAttempt(attempt, for: id)
+            status[id] = attempt.decision(at: Date()) == .stopped ? .rejected : .retrying
             save()
-        } else if kind == "reject" {
-            deliveredAt.removeValue(forKey: id)
-            rejections[id, default: 0] += 1
-            status[id] = .rejected
         } else if kind == "removed", state.removals[raw] == r {
             state.removals.removeValue(forKey: raw)
             state.watch.removeAll { $0.id == id }
             save()
         }
+    }
+
+    func retryTransfer(_ d: Document) {
+        guard state.pendingRevision(d.id, d.revision) else { return }
+        state.transfers?.removeValue(forKey: d.id)
+        status[d.id] = .queued
+        save()
+        flush()
     }
 
     func refreshWatch() {
@@ -277,24 +318,35 @@ enum SyncPhase: Equatable {
 
     /// Deletes the iPhone copy only. The Watch copy is independent; remove it from the Watch screen.
     func delete(_ d: Document) {
-        state.documents.removeAll { $0.id == d.id }
-        // A pending send of a deleted document must not be delivered afterwards.
-        if let p = state.pending.first(where: { $0.id == d.id }) {
-            state.pending.removeAll { $0.id == d.id }
-            connection.cancel(p)
-            if let storage { try? FileManager.default.removeItem(at: storage.package(p)) }
-        }
+        var updated = state
+        updated.documents.removeAll { $0.id == d.id }
+        let pending = updated.cancelPending(d.id)
+        guard commit(updated) else { return }
+        if let pending { connection.cancel(pending) }
         status.removeValue(forKey: d.id)
-        if let storage { try? FileManager.default.removeItem(at: storage.original(d)) }
-        save()
+        if let storage {
+            do { try FileManager.default.removeItem(at: storage.original(d)) }
+            catch { self.error = error.localizedDescription }
+        }
+    }
+
+    func cancelTransfer(_ d: Document) {
+        var updated = state
+        guard let pending = updated.cancelPending(d.id), commit(updated) else { return }
+        connection.cancel(pending)
+        status.removeValue(forKey: d.id)
+        // Once the OS has delivered a package, cancel cannot retract it. Inventory
+        // reports whether a copy arrived.
+        _ = connection.info(["kind": "inventoryRequest"])
     }
 
     func removeWatch(_ d: Document) {
-        if let p = state.pending.first(where: { $0.id == d.id }) { connection.cancel(p) }
-        state.pending.removeAll { $0.id == d.id }
+        var updated = state
+        let pending = updated.cancelPending(d.id)
+        updated.removals[d.id.uuidString] = max(d.revision, pending?.revision ?? 0, Int64(Date().timeIntervalSince1970 * 1000))
+        guard commit(updated) else { return }
+        if let pending { connection.cancel(pending) }
         status.removeValue(forKey: d.id)
-        state.removals[d.id.uuidString] = max(d.revision + 1, Int64(Date().timeIntervalSince1970 * 1000))
-        save()
         flush()
     }
 

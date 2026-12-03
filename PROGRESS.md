@@ -37,3 +37,13 @@ Dated log of milestones. Newest first. Commit hashes are on `main` of the privat
 - Deployment targets: **iOS 17.0 / watchOS 10.0**, built with the 27.2 SDKs. Liquid Glass is
   gated at 26.0.
 - No third-party dependencies and no project generator. `Neptune.xcodeproj` is committed directly.
+
+
+## 2026-12-03 — Phase 2 stabilization
+
+- Matched the private remote to the handoff commit and verified the baseline in a fresh clone.
+- Added safe recovery for interrupted writes and corrupt metadata.
+- Added resolution-aware Watch tile decoding, a 4 MiB cache and debounced reading position saves.
+- Persisted retry limits across launches and made Watch acknowledgements follow durable state changes.
+- Added rotated, cropped and long PDF regression coverage and strengthened the iPhone privacy shield.
+- Installed the watchOS 27.2 simulator runtime. See TESTING.md for verification scope.

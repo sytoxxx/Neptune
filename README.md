@@ -7,15 +7,15 @@ the iPhone, Neptune renders each page into watch-sized tiles, and the Watch stor
 offline reading with Digital Crown zoom and privacy gestures. There is no account, no server, no
 analytics and no third-party dependency.
 
-> **Status (2026-12-03):** both targets compile with zero warnings and 24/24 unit tests pass.
-> Simulator UI review is in progress. **Nothing has been verified on physical devices yet.**
+> **Status (2026-12-03):** See [TESTING.md](TESTING.md) for build, test and simulator results.
+> Physical-device verification is pending.
 > Read [HANDOFF.md](HANDOFF.md) before changing anything.
 
 ## Requirements
 
 | | |
 |---|---|
-| Xcode | 16 or newer (built and tested with Xcode 27.2, Swift 6.4.2, iOS/watchOS 27.2 SDKs) |
+| Xcode | 26 or newer (built and tested with Xcode 27.2, Swift 6.4.2, iOS/watchOS 27.2 SDKs) |
 | Deployment targets | iOS 17.0, watchOS 10.0 |
 | Swift language mode | 5 (see [TASKS.md](TASKS.md) for the Swift 6 migration) |
 | Apple account | **None** for simulator builds. Physical devices need a (free) Personal Team or a paid team. |
@@ -29,6 +29,7 @@ cd Neptune
 open Neptune.xcodeproj
 ```
 
+Accept the private repository invitation and authenticate Git with an account that has access.
 In Xcode choose the **Neptune** scheme and any iPhone simulator, then Run. The Watch app is
 embedded in the iPhone app; use the **Neptune Watch** scheme with a paired Watch simulator to run
 it directly.
@@ -58,7 +59,7 @@ through `Package.swift`. It is a test harness, not a dependency of the app.
    - iPhone app: `$(NEPTUNE_BUNDLE_ID)`
    - Watch app: `$(NEPTUNE_BUNDLE_ID).watchkitapp`
    - `WKCompanionAppBundleIdentifier`: `$(NEPTUNE_BUNDLE_ID)`
-3. In **both** targets → Signing & Capabilities → choose your Team. Automatic signing is on.
+3. Add your Apple Account in Xcode → Settings → Accounts. In **both** targets → Signing & Capabilities → choose your Team. Automatic signing is on.
 4. Run the **Neptune** scheme on the iPhone. Install the Watch app from the iPhone's Watch app if
    it does not appear automatically. Enable Developer Mode on both devices when asked.
 
@@ -68,9 +69,9 @@ background modes, no photo-library permission — the system PhotosPicker is use
 ### Personal Team (free account) limitations
 
 - Apps expire after 7 days and must be reinstalled from Xcode.
-- At most 3 apps per device and 10 App IDs per week.
+- At most 3 registered devices, 3 apps per device and 10 App IDs. Device and App ID registrations expire after 7 days.
 - No TestFlight or App Store distribution.
-- WatchConnectivity, Core Motion and LocalAuthentication all work with a Personal Team.
+- See [Apple Developer account overview](https://developer.apple.com/help/account/basics/about-your-developer-account) for Apple’s limits.
 
 Never commit your Team ID or signing changes you do not want shared. Local overrides belong in an
 untracked `LocalOverrides.xcconfig` (already in `.gitignore`).

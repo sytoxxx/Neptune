@@ -34,7 +34,7 @@ struct WatchSyncView: View {
             VStack(spacing: 0) {
                 ForEach(Array(library.state.pending.enumerated()), id: \.element.id) { index, d in
                     if index > 0 { RowDivider() }
-                    TransferRow(document: d, phase: library.phase(for: d)) { library.removeWatch(d) }
+                    TransferRow(document: d, phase: library.phase(for: d), retry: { library.retryTransfer(d) }, cancel: { library.cancelTransfer(d) })
                 }
             }
             .neptuneSurface()
@@ -159,6 +159,7 @@ struct ConnectionCard: View {
 struct TransferRow: View {
     let document: Document
     let phase: SyncPhase
+    let retry: () -> Void
     let cancel: () -> Void
 
     var body: some View {
@@ -176,6 +177,10 @@ struct TransferRow: View {
                     .foregroundStyle(NeptuneColor.textSecondary)
             }
             Spacer()
+            if case .inFlight(.rejected, _) = phase {
+                Button("Retry", action: retry)
+                    .accessibilityLabel("Retry transfer")
+            }
             Button(role: .destructive, action: cancel) {
                 Image(systemName: "xmark")
                     .font(.footnote.weight(.bold))

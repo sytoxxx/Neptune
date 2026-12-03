@@ -21,11 +21,11 @@ Bundle identifiers derive from one project-level build setting, `NEPTUNE_BUNDLE_
 |---|---|
 | `Shared/Models.swift` | `Document`, `Folder`, `Position`, `Page` (512 px tiles), `Manifest` (validation), `PrivacySettings`, `NeptuneError`, `GestureDetector` (pure, testable) |
 | `Shared/Archive.swift` | `NEPTUNE2` package: magic, length-prefixed manifest JSON + JPEG tile records, CRC32 each, 2 MB/record, 150 MiB cap; strict unpack into a fresh directory |
-| `Shared/Storage.swift` | Application Support/Neptune; file protection; backup exclusion; JSON load/save |
+| `Shared/Storage.swift` | Application Support/Neptune; file protection; backup exclusion; atomic JSON writes, last-known-good recovery and preserved unreadable metadata |
 | `Shared/Connectivity.swift` | `WCSession` wrapper: `LinkState`, file queue + progress (iOS polls 0.75 s), user-info messages, cancel, duplicate check |
 | `Shared/DesignSystem/` | Tokens and components (see DESIGN-SYSTEM.md) |
 | `iOS/Library.swift` | `@MainActor` view model: library state, import, render+send, ack handling, retries, folders |
-| `iOS/Renderer.swift` | Core Graphics PDF rasterization / ImageIO downsampling → 512 px JPEG tiles → archive |
+| `Shared/Renderer.swift` | Core Graphics PDF rasterization / ImageIO downsampling → 512 px JPEG tiles → archive |
 | `iOS/AppLock.swift` | LocalAuthentication (`.deviceOwnerAuthentication`) app lock |
 | `iOS/NeptuneApp.swift` | App entry, `RootView` tabs, lock screen, privacy shield, busy bar, onboarding gate |
 | `iOS/Views/*` | Library grid, document detail + send bar, Watch sync screen, settings, onboarding |
@@ -47,9 +47,9 @@ User taps Send ─▶ Library.send
                     Renderer.build → tiles → Archive.write → <id>-<rev>.neptune
                     state.pending += doc ; flush()
 flush() ──────────▶ Connectivity.send (transferFile, metadata {id, revision})
-                    skips: delivered & awaiting ack (<10 min), ≥3 rejections, missing package
+                    skips: queued in WCSession, waiting up to 10 min for ack, or three submissions used; missing packages require a fresh send
 watchOS delivers ─▶ WatchLibrary: move file synchronously, unpack into stage-*, verify
-                    manifest/tiles/revision/tombstone, atomic swap, save, reply "ack"
+                    manifest/tiles/revision/tombstone, install revision directory, commit metadata, reply "ack"
                     (or "reject")
 iPhone ◀─ ack ───── Library.receive: drop from pending, delete package, record on-Watch copy
 ```
@@ -66,6 +66,11 @@ iPhone ◀─ ack ───── Library.receive: drop from pending, delete pac
 | `removed` | W → P | id, revision | Removal done |
 | `settings` | P → W | data: `PrivacySettings` JSON | Replace Watch privacy settings |
 
+Each file submission reserves one of three attempts in the phone metadata before queuing the file.
+The reservation survives relaunch and expires after ten minutes if callbacks are lost. An explicit
+Retry resets the budget. A stale response cannot confirm or reject a newer pending revision.
+Removal retains its own retry queue until the Watch confirms durable removal.
+
 ## Storage
 
 Both devices: `Application Support/Neptune/`, excluded from backup,
@@ -73,7 +78,7 @@ Both devices: `Application Support/Neptune/`, excluded from backup,
 the device is locked after first unlock).
 
 - iPhone: `library.json` (`LibraryState`), originals `<id>.<ext>`, packages `<id>-<rev>.neptune`.
-- Watch: `watch.json` (`WatchState`), `<id>/manifest.json` + tiles.
+- Watch: `watch.json` (`WatchState`) selects `<id>-<revision>.tiles/` with its manifest and tiles. Existing `<id>/` directories remain readable. The previous revision survives metadata commit for backup recovery. Explicit removal deletes tile revisions up to the tombstone.
 
 ## Key decisions
 

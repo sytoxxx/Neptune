@@ -1,5 +1,6 @@
+#if !os(watchOS)
 import Foundation
-import UIKit
+import UniformTypeIdentifiers
 import CoreGraphics
 import ImageIO
 
@@ -24,14 +25,16 @@ enum Renderer {
 
     static func build(document: Document, original: URL, output: URL) throws -> Manifest {
         let fm = FileManager.default
-        let dir = output.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        let dir = output.deletingLastPathComponent().appendingPathComponent("render-\(UUID().uuidString)")
         try fm.createDirectory(at: dir, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: dir) }
         var doc = document
         var pages = [Page]()
+        var tileBytes: Int64 = 0
         func render(_ size: CGSize, index: Int, draw: (CGContext, CGRect) -> Void) throws {
             guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { throw NeptuneError.invalid }
             let scale = min(1800 / size.width, 2400 / size.height)
+            guard scale.isFinite else { throw NeptuneError.invalid }
             let p = Page(width: max(1, Int(size.width * scale)), height: max(1, Int(size.height * scale)))
             pages.append(p)
             let full = CGRect(x: 0, y: 0, width: p.width, height: p.height)
@@ -40,16 +43,22 @@ enum Renderer {
                     let x = col * Page.tile, y = row * Page.tile
                     let w = min(Page.tile, p.width-x), h = min(Page.tile, p.height-y)
                     guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw NeptuneError.invalid }
-                    ctx.setFillColor(UIColor.white.cgColor); ctx.fill(CGRect(x: 0,y: 0,width: w,height: h))
+                    ctx.setFillColor(CGColor(gray: 1, alpha: 1)); ctx.fill(CGRect(x: 0,y: 0,width: w,height: h))
                     ctx.translateBy(x: -CGFloat(x), y: -CGFloat(p.height-y-h)); draw(ctx,full)
-                    guard let cg = ctx.makeImage(), let jpeg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.92) else { throw NeptuneError.invalid }
-                    try jpeg.write(to: dir.appendingPathComponent(p.tileName(index,row,col)))
+                    let tileURL = dir.appendingPathComponent(p.tileName(index,row,col))
+                    guard let cg = ctx.makeImage(),
+                          let destination = CGImageDestinationCreateWithURL(tileURL as CFURL, UTType.jpeg.identifier as CFString, 1, nil)
+                    else { throw NeptuneError.invalid }
+                    CGImageDestinationAddImage(destination, cg, [kCGImageDestinationLossyCompressionQuality: 0.92] as CFDictionary)
+                    guard CGImageDestinationFinalize(destination) else { throw NeptuneError.invalid }
+                    tileBytes += Int64(try tileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0) + 8
+                    guard tileBytes <= Archive.maxBytes else { throw NeptuneError.limit }
                 }
             } }
         }
         if doc.ext == "pdf" {
             guard let pdf = CGPDFDocument(original as CFURL) else { throw NeptuneError.invalid }
-            guard !pdf.isEncrypted || pdf.isUnlocked else { throw NeptuneError.locked }
+            guard !pdf.isEncrypted else { throw NeptuneError.locked }
             guard (1...200).contains(pdf.numberOfPages) else { throw NeptuneError.limit }
             for i in 1...pdf.numberOfPages {
                 guard let page = pdf.page(at:i) else { throw NeptuneError.invalid }
@@ -67,3 +76,4 @@ enum Renderer {
         return manifest
     }
 }
+#endif

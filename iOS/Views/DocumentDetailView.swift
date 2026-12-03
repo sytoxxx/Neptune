@@ -75,7 +75,10 @@ struct DocumentDetailView: View {
                     .lineLimit(2)
             }
             Spacer(minLength: Space.xs)
-            if case .inFlight(_, let progress) = phase {
+            if case .inFlight(.rejected, _) = phase {
+                Button("Retry") { library.retryTransfer(document) }
+                    .accessibilityLabel("Retry transfer to Apple Watch")
+            } else if case .inFlight(_, let progress) = phase {
                 ProgressRing(progress: progress).frame(width: 28, height: 28)
             } else {
                 Button {

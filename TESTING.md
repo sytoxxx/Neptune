@@ -18,41 +18,18 @@ xcodebuild -project Neptune.xcodeproj -scheme "Neptune Watch" -destination "gene
 
 To run the app on a simulator, use Xcode → scheme **Neptune** → an iPhone simulator → Run.
 
-## Results as of 2026-12-03 (Xcode 27.2, macOS 27.0.1)
+## Results on December 3, 2026
+
+Xcode 27.2 and iOS/watchOS 27.2 simulator SDKs.
 
 | Check | Result |
 |---|---|
-| `swift test` | **24 tests, 0 failures**: 7 in CoreTests, 17 in IntegrityTests |
-| iOS scheme build (includes the embedded Watch app) | **Succeeded, 0 warnings** (the only output is appintents processor noise) |
-| Watch scheme build | **Succeeded** (see HANDOFF for the latest run) |
-| Built Info.plists | `com.example.neptune` / `com.example.neptune.watchkitapp` / matching `WKCompanionAppBundleIdentifier` |
-| iPhone 17 simulator (iOS 27.2) | App launches. Onboarding, empty Library, Watch tab ("No Apple Watch paired") and Settings checked visually. Screenshots are in `docs/screenshots/` |
-| Renderer fit transform | Standalone pixel test: a 612×792 pt page fills an 1800×2470 canvas with correct orientation |
-| Watch simulator | **Not run.** The watchOS runtime is not installed because of disk space |
-
-### What the unit tests cover (`Tests/`)
-
-- **Archive integrity:**
-  - Rejects: a flipped byte (and leaves no partial directory), trailing data, a non-JPEG tile, wrong
-    magic, and an existing output directory.
-  - The round trip writes `manifest.json`.
-- **Validation:**
-  - The revision must be > 0.
-  - Pages are limited to ≤ 200, with a maximum page size and name length.
-  - Tile-name order is checked.
-  - Settings ranges are checked, including NaN.
-- **Persistence compatibility:** `Document` decodes without `importedAt`, and `importedAt` survives
-  a round trip.
-- **Privacy state:** shake is ignored when disabled, the cooldown works, and the rotation resets when
-  the wrist returns.
-- **Original CoreTests:** archive round trip, geometry, and gesture detection.
-
-### Not covered by automated tests (needs work)
-
-- The `Library` ack/retry state machine.
-- The renderer, and anything else that needs the iOS SDK. Add an XCTest bundle target for these
-  (see TASKS.md).
-- UI tests.
+| Baseline from a fresh private clone | Both simulator targets built. The baseline Swift package passed 24 tests in the existing checkout. |
+| Stabilization build | Both simulator schemes built with signing disabled. AppIntents metadata extraction can emit an informational build warning when Xcode performs a fresh link. |
+| Swift package | 38 tests, 0 failures. Coverage includes metadata recovery, archive integrity, persistent transfer retries, Watch revision ordering, image resolution and cache limits, and PDF rendering. |
+| PDF rendering | The app renderer produced tiled archives for unrotated and rotated pages, offset crop boxes and a 200-page synthetic document. Malformed and over-limit fixtures were rejected. |
+| iPhone 17, iOS 27.2 | Phase 1 screenshots cover onboarding, empty library, Watch tab and settings. Phase 2 opened the Files picker. The synthetic PDF was unavailable in the picker during that attempt. |
+| watchOS 27.2 | Runtime installed. End-to-end transfer still requires paired hardware. |
 
 ## Simulator limits
 

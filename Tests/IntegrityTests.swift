@@ -26,6 +26,15 @@ final class IntegrityTests: XCTestCase {
 
     // MARK: Transfer integrity
 
+    func testFailedArchiveReplacementPreservesPublishedPackage() throws {
+        let (file, manifest) = try makeArchive()
+        let published = try Data(contentsOf: file)
+        try FileManager.default.removeItem(at: root.appendingPathComponent("0-0-0.jpg"))
+        XCTAssertThrowsError(try Archive.write(manifest, tiles: root, to: file))
+        XCTAssertEqual(try Data(contentsOf: file), published)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.path), [file.lastPathComponent])
+    }
+
     func testArchiveRejectsFlippedByte() throws {
         let (file, _) = try makeArchive()
         var bytes = try Data(contentsOf: file)
