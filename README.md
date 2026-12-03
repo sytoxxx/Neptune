@@ -27,7 +27,7 @@ Captured in the iOS 27.2 and watchOS 27.2 simulators. See [verification](TESTING
 
 ## Install from source
 
-You need access to this private repository. Xcode 27.2 is the verified toolchain, and [Apple's compatibility table](https://developer.apple.com/xcode/system-requirements) lists compatible macOS versions. Neptune deploys to iOS 17 and watchOS 10 or later on compatible devices. Physical installation uses your own Apple signing team and a Watch paired to the iPhone.
+The repository is public, so anyone can clone or download the source without an invitation. Xcode 27.2 is the verified toolchain, and [Apple's compatibility table](https://developer.apple.com/xcode/system-requirements) lists compatible macOS versions. Neptune deploys to iOS 17 and watchOS 10 or later on compatible devices. Physical installation uses your own Apple signing team and a Watch paired to the iPhone.
 
 After accepting the invitation and authenticating Git, open Terminal and run:
 
@@ -66,4 +66,4 @@ watchOS schedules file delivery. A paired iPhone and Watch are required to valid
 - [Test results](TESTING.md), [task list](TASKS.md) and [progress](PROGRESS.md)
 - [Changelog](CHANGELOG.md) and [release checklist](RELEASE-CHECKLIST.md)
 
-The repository and its release source are private. Invite collaborators through the repository's settings using their GitHub account.
+The repository is public. Anyone can inspect the source, clone the project and follow the installation guides. A public source release is not the same as an App Store distribution.
