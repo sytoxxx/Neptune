@@ -16,6 +16,7 @@
 				"SKIP_INSTALL" = "NO";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"INFOPLIST_KEY_NSFaceIDUsageDescription" = "Neptune uses Face ID to unlock your documents when App Lock is on.";
 				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
@@ -277,6 +278,7 @@
 				"SKIP_INSTALL" = "NO";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"INFOPLIST_KEY_NSFaceIDUsageDescription" = "Neptune uses Face ID to unlock your documents when App Lock is on.";
 				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
 				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";

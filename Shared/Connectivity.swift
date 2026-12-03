@@ -2,8 +2,18 @@ import Foundation
 import WatchConnectivity
 import Combine
 
+/// Why the counterpart device is or is not reachable. Drives the iPhone "Apple Watch" screen.
+enum LinkState: Equatable {
+    case unsupported        // WatchConnectivity unavailable (e.g. iPad)
+    case activating         // session not yet activated
+    case notPaired          // iPhone has no paired Apple Watch
+    case appNotInstalled    // paired, but Neptune is not installed on the Watch
+    case ready              // files can be queued
+}
+
 final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var ready = false
+    @Published private(set) var link: LinkState = .activating
     @Published private(set) var progress: [UUID: Double] = [:]
     @Published private(set) var outstandingIDs = Set<UUID>()
     var receivedFile: ((URL, [String: Any]) -> Void)?
@@ -13,22 +23,30 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
     private var timer: Timer?
     private let session = WCSession.default
     func start() {
-        guard WCSession.isSupported() else { return }
+        guard WCSession.isSupported() else { link = .unsupported; return }
         session.delegate = self; session.activate()
+        #if os(iOS)
+        // Only the iPhone sends files, so only it polls transfer progress. The Watch refreshes on
+        // delegate callbacks instead, which keeps it from waking every 0.75 s.
         timer = Timer.scheduledTimer(withTimeInterval: 0.75, repeats: true) { [weak self] _ in self?.refresh() }
+        #endif
     }
     private func refresh() {
-        guard session.activationState == .activated else { ready = false; return }
+        guard session.activationState == .activated else { ready = false; if link != .activating { link = .activating }; return }
         #if os(iOS)
-        ready = session.isPaired && session.isWatchAppInstalled
+        let next: LinkState = !session.isPaired ? .notPaired : (!session.isWatchAppInstalled ? .appNotInstalled : .ready)
         #else
-        ready = true
+        let next: LinkState = .ready
         #endif
+        if link != next { link = next }
+        let isReady = next == .ready
+        if ready != isReady { ready = isReady }
         var p: [UUID: Double] = [:]
         for t in session.outstandingFileTransfers {
             if let s = t.file.metadata?["id"] as? String, let id = UUID(uuidString: s) { p[id] = t.progress.fractionCompleted }
         }
-        if progress != p { progress = p }; outstandingIDs = Set(p.keys)
+        if progress != p { progress = p }
+        let ids = Set(p.keys); if outstandingIDs != ids { outstandingIDs = ids }
     }
     @discardableResult func send(_ file: URL, document: Document) -> Bool {
         refresh(); guard ready else { return false }
@@ -40,7 +58,7 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
     }
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: Error?) { DispatchQueue.main.async { self.refresh(); self.activated?() } }
     #if os(iOS)
-    func sessionDidBecomeInactive(_ session: WCSession) { DispatchQueue.main.async { self.ready = false } }
+    func sessionDidBecomeInactive(_ session: WCSession) { DispatchQueue.main.async { self.ready = false; self.link = .activating } }
     func sessionDidDeactivate(_ session: WCSession) { session.activate() }
     func sessionWatchStateDidChange(_ session: WCSession) { DispatchQueue.main.async { self.refresh(); self.activated?() } }
     #endif

@@ -16,6 +16,8 @@ struct Document: Codable, Identifiable, Equatable, Sendable {
     var folder: UUID? = nil
     var pages: Int = 0
     var revision: Int64 = 0
+    /// Optional so libraries and manifests written before this field existed still decode.
+    var importedAt: Date? = nil
 }
 struct Folder: Codable, Identifiable, Equatable { var id = UUID(); var name: String }
 struct Position: Codable, Equatable { var page = 0; var zoom = 1.0; var x = 0.0; var y = 0.0 }
