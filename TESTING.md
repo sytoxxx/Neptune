@@ -29,7 +29,7 @@ Xcode 27.2 and iOS/watchOS 27.2 simulator SDKs.
 | Swift package | 38 tests, 0 failures. Coverage includes metadata recovery, archive integrity, persistent transfer retries, Watch revision ordering, image resolution and cache limits, and PDF rendering. |
 | PDF rendering | The app renderer produced tiled archives for unrotated and rotated pages, offset crop boxes and a 200-page synthetic document. Malformed and over-limit fixtures were rejected. |
 | iPhone 17, iOS 27.2 | Phase 1 screenshots cover onboarding, empty library, Watch tab and settings. Phase 2 opened the Files picker. The synthetic PDF was unavailable in the picker during that attempt. |
-| watchOS 27.2 | Runtime installed. End-to-end transfer still requires paired hardware. |
+| watchOS 27.2 | Series 12 (42 mm) and Ultra 4 (49 mm) launched and the empty library was reviewed on both. Screenshots are in `docs/screenshots/`. End-to-end transfer still requires paired hardware. |
 
 ## Simulator limits
 

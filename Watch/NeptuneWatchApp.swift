@@ -38,8 +38,17 @@ struct WatchHome: View {
     private var documentList: some View {
         List {
             if library.state.documents.isEmpty {
-                EmptyStateView(systemImage: nil, title: "No documents",
-                               message: "Open Neptune on your iPhone, choose a document and tap Send.")
+                VStack(spacing: Space.xs) {
+                    NeptuneMark(size: 32)
+                    Text("No documents").font(.headline)
+                    Text("Send a document from Neptune on your iPhone.")
+                        .font(.footnote)
+                        .foregroundStyle(NeptuneColor.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityElement(children: .combine)
                     .listRowBackground(Color.clear)
             } else {
                 ForEach(library.state.documents) { d in
@@ -60,6 +69,7 @@ struct WatchHome: View {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { WatchSettings() } label: {
                     Image(systemName: "hand.raised.fill")
+                        .foregroundStyle(NeptuneColor.textPrimary)
                 }
                 .accessibilityLabel("Privacy settings")
             }

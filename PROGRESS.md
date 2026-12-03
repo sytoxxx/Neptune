@@ -47,3 +47,4 @@ Dated log of milestones. Newest first. Commit hashes are on `main` of the privat
 - Persisted retry limits across launches and made Watch acknowledgements follow durable state changes.
 - Added rotated, cropped and long PDF regression coverage and strengthened the iPhone privacy shield.
 - Installed the watchOS 27.2 simulator runtime. See TESTING.md for verification scope.
+- Verified the revised empty Watch library on 42 mm and 49 mm simulators and captured screenshots.
