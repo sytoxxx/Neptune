@@ -12,17 +12,16 @@ Neptune wird als Quellcode bereitgestellt. Xcode erstellt und signiert die Apps 
 | macOS und Xcode | Getestet wurde Xcode 27.2. Laut Apple braucht diese Version macOS Tahoe 26.6 oder neuer. Falls dein iPhone oder deine Watch bereits eine neuere OS-Version hat, prüfe, welche Xcode-Version sie unterstützt. [Apple-Kompatibilitätstabelle](https://developer.apple.com/xcode/system-requirements) |
 | Speicherplatz | Plane als Richtwert etwa 35 GB freien Speicher für Xcode, Builds und beide Simulator-Laufzeiten ein. Prüfe **Systemeinstellungen → Allgemein → Speicher** und die von Xcode angezeigten Downloadgrößen. |
 | iPhone und Watch | Neptune setzt mindestens iOS 17 und watchOS 10 voraus. Die konkreten Geräte müssen auch miteinander koppelbar sein. Lege ein USB-Kabel bereit, das Daten überträgt. |
-| Konten | Ein GitHub-Konto mit Zugriff auf das private Repository. Für echte Geräte brauchst du außerdem einen Apple Account. Ein kostenloses Personal Team reicht für die Installation auf eigenen Geräten. |
+| Konten | Ein GitHub-Konto ist für das öffentliche Repository nicht erforderlich. Für echte Geräte brauchst du außerdem einen Apple Account. Ein kostenloses Personal Team reicht für die Installation auf eigenen Geräten. |
 | Git | Gib für die Terminal-Variante `git --version` ein. Falls macOS die Installation der Befehlszeilenwerkzeuge anbietet, bestätige sie. Alternativ kannst du `xcode-select --install` ausführen oder GitHub Desktop bzw. die ZIP-Datei verwenden. |
 
-## 2. Einladung annehmen und Projekt herunterladen
+## 2. Projekt herunterladen
 
-1. Bitte den Repository-Inhaber, deinen genauen GitHub-Benutzernamen einzuladen. Melde dich im Browser mit diesem Konto an, öffne die Einladung aus E-Mail oder GitHub-Benachrichtigungen und nimm sie an. Prüfe anschließend, ob du die Dateien unter [sytoxxx/Neptune](https://github.com/sytoxxx/Neptune) sehen kannst.
-2. Wähle eine der folgenden Download-Varianten.
+Das Repository ist öffentlich. Du brauchst keine Einladung und musst dich zum Klonen oder Herunterladen nicht bei GitHub anmelden. Öffne [sytoxxx/Neptune](https://github.com/sytoxxx/Neptune) und wähle eine der folgenden Download-Varianten.
 
 ### Terminal
 
-Öffne **Programme → Dienstprogramme → Terminal**. Falls `gh --version` fehlschlägt, installiere [GitHub CLI](https://cli.github.com/). Wenn Homebrew bereits installiert ist, geht das mit `brew install gh`. Der Anmeldebefehl öffnet den Browser. Verwende das GitHub-Konto, das die Einladung angenommen hat.
+Öffne **Programme → Dienstprogramme → Terminal**. Falls `gh --version` fehlschlägt, installiere [GitHub CLI](https://cli.github.com/). Wenn Homebrew bereits installiert ist, geht das mit `brew install gh`. Der Anmeldebefehl öffnet den Browser. Für dieses öffentliche Repository ist die Anmeldung normalerweise nicht nötig; GitHub CLI ist nur erforderlich, wenn du es für andere private Repositories verwendest.
 
 ```bash
 gh auth login --hostname github.com --git-protocol https --web
