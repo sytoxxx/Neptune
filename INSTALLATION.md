@@ -12,17 +12,16 @@ Neptune is delivered as source code. Xcode builds and signs it for your own devi
 | macOS and Xcode | The verified setup uses Xcode 27.2. Apple lists macOS Tahoe 26.6 or later for that Xcode version. If your device runs a newer OS, check which Xcode supports it. [Apple compatibility table](https://developer.apple.com/xcode/system-requirements) |
 | Storage | Budget roughly 35 GB free as a starting point for Xcode, builds and both runtimes. This is a planning estimate. Check **System Settings → General → Storage** and the download sizes Xcode shows. |
 | iPhone and Watch | iOS 17 and watchOS 10 are Neptune's deployment minimums. Your particular Watch and iPhone must also pair with each other. Have a data-capable USB cable handy. |
-| Accounts | A GitHub account with access to the private repository. A separate Apple Account is required for device signing. A free Personal Team can provision your own devices. |
+| Accounts | No GitHub account is required to clone or download this public repository. A separate Apple Account is required for device signing. A free Personal Team can provision your own devices. |
 | Git | For Terminal, run `git --version`. If macOS offers to install the Command Line Tools, accept, or run `xcode-select --install`. GitHub Desktop and ZIP are alternatives. |
 
-## 2. Accept access and download the project
+## 2. Download the project
 
-1. Ask the owner to invite your exact GitHub username. Sign into that account in your browser and open the invitation from email or GitHub notifications. Accept it, then confirm you can see the file list at [sytoxxx/Neptune](https://github.com/sytoxxx/Neptune).
-2. Pick **one** download method below.
+The repository is public. You do not need an invitation or a GitHub sign-in to clone or download it. Open [sytoxxx/Neptune](https://github.com/sytoxxx/Neptune) and pick **one** download method below.
 
 ### Terminal
 
-Open **Applications → Utilities → Terminal**. Install [GitHub CLI](https://cli.github.com/) if `gh --version` fails. With Homebrew already installed, use `brew install gh`. The login command opens a browser. Use the same GitHub account that accepted the invitation.
+Open **Applications → Utilities → Terminal**. Install [GitHub CLI](https://cli.github.com/) if `gh --version` fails. With Homebrew already installed, use `brew install gh`. The login command opens a browser. Authentication is normally unnecessary for this public repository; GitHub CLI is only needed if you also use it with private repositories.
 
 ```bash
 gh auth login --hostname github.com --git-protocol https --web
