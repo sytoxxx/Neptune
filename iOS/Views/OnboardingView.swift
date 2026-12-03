@@ -8,7 +8,7 @@ struct OnboardingView: View {
 
     private let pages: [OnboardingPage] = [
         OnboardingPage(eyebrow: "Welcome", title: "Your information.\nWithin reach.",
-                       message: "Neptune puts the documents you need on your Apple Watch — boarding passes, notes, manuals, tickets — readable anywhere, even offline.",
+                       message: "Neptune puts the documents you need on your Apple Watch — boarding passes, tickets, notes and manuals — ready to read, even offline.",
                        systemImage: nil),
         OnboardingPage(eyebrow: "Import", title: "Bring in any PDF or image.",
                        message: "Import from Files or Photos. Neptune checks every file and renders each page sharply for your Watch's display.",

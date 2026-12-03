@@ -53,6 +53,17 @@ final class Connectivity: NSObject, ObservableObject, WCSessionDelegate {
         if session.outstandingFileTransfers.contains(where: { ($0.file.metadata?["id"] as? String) == document.id.uuidString && ($0.file.metadata?["revision"] as? NSNumber)?.int64Value == document.revision }) { return true }
         session.transferFile(file, metadata: ["id": document.id.uuidString, "revision": NSNumber(value: document.revision)]); refresh(); return true
     }
+    /// Cancels the queued transfer of exactly this revision, if one is still outstanding.
+    func cancel(_ document: Document) {
+        for t in session.outstandingFileTransfers where (t.file.metadata?["id"] as? String) == document.id.uuidString && (t.file.metadata?["revision"] as? NSNumber)?.int64Value == document.revision { t.cancel() }
+        refresh()
+    }
+    /// True when an identical user-info message is still queued, so callers don't stack duplicates.
+    func hasOutstandingInfo(kind: String, id: String, revision: Int64) -> Bool {
+        session.outstandingUserInfoTransfers.contains { t in
+            (t.userInfo["kind"] as? String) == kind && (t.userInfo["id"] as? String) == id && (t.userInfo["revision"] as? NSNumber)?.int64Value == revision
+        }
+    }
     @discardableResult func info(_ info: [String: Any]) -> Bool {
         guard session.activationState == .activated else { return false }; session.transferUserInfo(info); return true
     }

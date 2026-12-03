@@ -37,13 +37,18 @@ struct SettingsView: View {
                     .accessibilityValue(sensitivityLabel)
                 }
                 .disabled(!library.state.settings.shake && !library.state.settings.rotation)
-                Picker(selection: settings.inactivity) {
-                    Text("Never").tag(0)
-                    ForEach([10, 15, 30, 60, 120, 300], id: \.self) { seconds in
-                        Text(seconds < 60 ? "\(seconds) seconds" : "\(seconds / 60) min").tag(seconds)
-                    }
-                } label: {
+                HStack(spacing: Space.xs) {
                     SettingLabel(title: "Auto-hide", detail: "Hide after a period without interaction.", systemImage: "timer")
+                    Spacer(minLength: 0)
+                    Picker("Auto-hide", selection: settings.inactivity) {
+                        Text("Never").tag(0)
+                        ForEach([10, 15, 30, 60, 120, 300], id: \.self) { seconds in
+                            Text(seconds < 60 ? "\(seconds) s" : "\(seconds / 60) min").tag(seconds)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
                 }
                 Toggle(isOn: settings.haptics) {
                     SettingLabel(title: "Haptic confirmation", detail: "A tap on your wrist when a document hides.", systemImage: "waveform")

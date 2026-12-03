@@ -4,6 +4,24 @@ import CoreGraphics
 import ImageIO
 
 enum Renderer {
+    /// Maps the page's crop box, with its /Rotate applied, onto `rect`, scaling up or down.
+    /// (`CGPDFPage.getDrawingTransform` never scales up, so it left pages at ~1/3 size.)
+    static func fit(_ page: CGPDFPage, into rect: CGRect, _ ctx: CGContext) {
+        let box = page.getBoxRect(.cropBox)
+        let angle = ((Int(page.rotationAngle) % 360) + 360) % 360
+        let w = angle % 180 == 90 ? box.height : box.width
+        let h = angle % 180 == 90 ? box.width : box.height
+        ctx.scaleBy(x: rect.width / w, y: rect.height / h)
+        switch angle {
+        case 90: ctx.translateBy(x: 0, y: box.width); ctx.rotate(by: -.pi / 2)
+        case 180: ctx.translateBy(x: box.width, y: box.height); ctx.rotate(by: .pi)
+        case 270: ctx.translateBy(x: box.height, y: 0); ctx.rotate(by: .pi / 2)
+        default: break
+        }
+        ctx.translateBy(x: -box.minX, y: -box.minY)
+        ctx.clip(to: box)
+    }
+
     static func build(document: Document, original: URL, output: URL) throws -> Manifest {
         let fm = FileManager.default
         let dir = output.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
@@ -37,7 +55,7 @@ enum Renderer {
                 guard let page = pdf.page(at:i) else { throw NeptuneError.invalid }
                 var size = page.getBoxRect(.cropBox).size
                 if abs(page.rotationAngle) % 180 == 90 { size = CGSize(width:size.height,height:size.width) }
-                try render(size,index:i-1) { ctx, rect in ctx.concatenate(page.getDrawingTransform(.cropBox, rect: rect, rotate: 0, preserveAspectRatio: true)); ctx.drawPDFPage(page) }
+                try render(size,index:i-1) { ctx, rect in fit(page, into: rect, ctx); ctx.drawPDFPage(page) }
             }
         } else {
             guard let source = CGImageSourceCreateWithURL(original as CFURL, nil), let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:2400] as CFDictionary) else { throw NeptuneError.invalid }

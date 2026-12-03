@@ -232,6 +232,7 @@ struct StatTile: View {
             Image(systemName: systemImage)
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(NeptuneColor.oceanSoft)
+                .frame(height: 20, alignment: .leading)  // symbols differ in height; keep tiles equal
             Text("\(value)")
                 .font(.title2.weight(.semibold).monospacedDigit())
                 .foregroundStyle(NeptuneColor.textPrimary)
