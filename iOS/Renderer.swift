@@ -1,0 +1,51 @@
+import Foundation
+import UIKit
+import CoreGraphics
+import ImageIO
+
+enum Renderer {
+    static func build(document: Document, original: URL, output: URL) throws -> Manifest {
+        let fm = FileManager.default
+        let dir = output.deletingLastPathComponent().appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: dir) }
+        var doc = document
+        var pages = [Page]()
+        func render(_ size: CGSize, index: Int, draw: (CGContext, CGRect) -> Void) throws {
+            guard size.width.isFinite, size.height.isFinite, size.width > 0, size.height > 0 else { throw NeptuneError.invalid }
+            let scale = min(1800 / size.width, 2400 / size.height)
+            let p = Page(width: max(1, Int(size.width * scale)), height: max(1, Int(size.height * scale)))
+            pages.append(p)
+            let full = CGRect(x: 0, y: 0, width: p.width, height: p.height)
+            for row in 0..<p.rows { for col in 0..<p.columns {
+                try autoreleasepool {
+                    let x = col * Page.tile, y = row * Page.tile
+                    let w = min(Page.tile, p.width-x), h = min(Page.tile, p.height-y)
+                    guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { throw NeptuneError.invalid }
+                    ctx.setFillColor(UIColor.white.cgColor); ctx.fill(CGRect(x: 0,y: 0,width: w,height: h))
+                    ctx.translateBy(x: -CGFloat(x), y: -CGFloat(p.height-y-h)); draw(ctx,full)
+                    guard let cg = ctx.makeImage(), let jpeg = UIImage(cgImage: cg).jpegData(compressionQuality: 0.92) else { throw NeptuneError.invalid }
+                    try jpeg.write(to: dir.appendingPathComponent(p.tileName(index,row,col)))
+                }
+            } }
+        }
+        if doc.ext == "pdf" {
+            guard let pdf = CGPDFDocument(original as CFURL) else { throw NeptuneError.invalid }
+            guard !pdf.isEncrypted || pdf.isUnlocked else { throw NeptuneError.locked }
+            guard (1...200).contains(pdf.numberOfPages) else { throw NeptuneError.limit }
+            for i in 1...pdf.numberOfPages {
+                guard let page = pdf.page(at:i) else { throw NeptuneError.invalid }
+                var size = page.getBoxRect(.cropBox).size
+                if abs(page.rotationAngle) % 180 == 90 { size = CGSize(width:size.height,height:size.width) }
+                try render(size,index:i-1) { ctx, rect in ctx.concatenate(page.getDrawingTransform(.cropBox, rect: rect, rotate: 0, preserveAspectRatio: true)); ctx.drawPDFPage(page) }
+            }
+        } else {
+            guard let source = CGImageSourceCreateWithURL(original as CFURL, nil), let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, [kCGImageSourceCreateThumbnailFromImageAlways:true,kCGImageSourceCreateThumbnailWithTransform:true,kCGImageSourceThumbnailMaxPixelSize:2400] as CFDictionary) else { throw NeptuneError.invalid }
+            try render(CGSize(width:cg.width,height:cg.height),index:0) { ctx, rect in ctx.interpolationQuality = .high; ctx.draw(cg,in:rect) }
+        }
+        doc.pages = pages.count
+        let manifest = Manifest(document:doc,pages:pages)
+        try Archive.write(manifest, tiles:dir,to:output)
+        return manifest
+    }
+}

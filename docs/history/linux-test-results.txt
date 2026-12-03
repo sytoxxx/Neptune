@@ -1,0 +1,50 @@
+[0/1] Planning build
+Building for debugging...
+[0/4] Write sources
+[2/4] Write swift-version--1BA0962812E73E12.txt
+[4/6] Compiling NeptuneCore Archive.swift
+[5/6] Emitting module NeptuneCore
+[6/14] Wrapping AST for NeptuneCore for debugging
+[8/16] Compiling NeptuneCoreTests CoreTests.swift
+[9/16] Emitting module NeptuneCoreTests
+[10/17] /mnt/data/Neptune/.build/x86_64-unknown-linux-gnu/debug/NeptuneCorePackageDiscoveredTests.derived/all-discovered-tests.swift
+[11/18] Write sources
+[12/18] Wrapping AST for NeptuneCoreTests for debugging
+[14/21] Emitting module NeptuneCorePackageDiscoveredTests
+[15/21] Compiling NeptuneCorePackageDiscoveredTests NeptuneCoreTests.swift
+[16/21] Compiling NeptuneCorePackageDiscoveredTests all-discovered-tests.swift
+[17/22] /mnt/data/Neptune/.build/x86_64-unknown-linux-gnu/debug/NeptuneCorePackageTests.derived/runner.swift
+[18/23] Write sources
+[19/23] Wrapping AST for NeptuneCorePackageDiscoveredTests for debugging
+[21/25] Compiling NeptuneCorePackageTests runner.swift
+[22/25] Emitting module NeptuneCorePackageTests
+[23/25] Write Objects.LinkFileList
+[24/25] Linking NeptuneCorePackageTests.xctest
+Build complete! (2.47s)
+Test Suite 'All tests' started at 2026-12-03 18:11:44.417
+Test Suite 'debug.xctest' started at 2026-12-03 18:11:44.446
+Test Suite 'CoreTests' started at 2026-12-03 18:11:44.446
+Test Case 'CoreTests.testArchiveRoundTripAndTruncation' started at 2026-12-03 18:11:44.446
+Test Case 'CoreTests.testArchiveRoundTripAndTruncation' passed (0.012 seconds)
+Test Case 'CoreTests.testCRC32KnownVector' started at 2026-12-03 18:11:44.459
+Test Case 'CoreTests.testCRC32KnownVector' passed (0.001 seconds)
+Test Case 'CoreTests.testInvalidManifest' started at 2026-12-03 18:11:44.459
+Test Case 'CoreTests.testInvalidManifest' passed (0.0 seconds)
+Test Case 'CoreTests.testRotationRequiresDwell' started at 2026-12-03 18:11:44.460
+Test Case 'CoreTests.testRotationRequiresDwell' passed (0.0 seconds)
+Test Case 'CoreTests.testSettingsValidation' started at 2026-12-03 18:11:44.460
+Test Case 'CoreTests.testSettingsValidation' passed (0.0 seconds)
+Test Case 'CoreTests.testShakeRequiresTwoSeparatedHits' started at 2026-12-03 18:11:44.460
+Test Case 'CoreTests.testShakeRequiresTwoSeparatedHits' passed (0.0 seconds)
+Test Case 'CoreTests.testTileGeometry' started at 2026-12-03 18:11:44.461
+Test Case 'CoreTests.testTileGeometry' passed (0.0 seconds)
+Test Suite 'CoreTests' passed at 2026-12-03 18:11:44.461
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'debug.xctest' passed at 2026-12-03 18:11:44.461
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+Test Suite 'All tests' passed at 2026-12-03 18:11:44.461
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.014 (0.014) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.1 (c9d57c83568b06d)
+↳ Target Platform: x86_64-unknown-linux-gnu
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.
