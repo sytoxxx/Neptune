@@ -1,230 +1,193 @@
 // !$*UTF8*$!
 {
-	"archiveVersion" = "1";
 	"classes" = {
 	};
-	"objectVersion" = "56";
+	"objectVersion" = "77";
+	"archiveVersion" = "1";
 	"objects" = {
-		"93A2487F201B32EB88252B4D" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Archive.swift";
-			"sourceTree" = "<group>";
-		};
-		"419E73C80E0FEAE6FE2FBC4E" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Connectivity.swift";
-			"sourceTree" = "<group>";
-		};
-		"644032F41F2325C223F95B82" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Models.swift";
-			"sourceTree" = "<group>";
-		};
-		"3595115E23D27D5B9E446D9B" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Storage.swift";
-			"sourceTree" = "<group>";
-		};
-		"761E1B62E5DB0F2CDBC7FA30" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Theme.swift";
-			"sourceTree" = "<group>";
-		};
-		"44C7E229889FE9D1BB841A79" = {
-			"isa" = "PBXGroup";
-			"children" = (
-				"93A2487F201B32EB88252B4D",
-				"419E73C80E0FEAE6FE2FBC4E",
-				"644032F41F2325C223F95B82",
-				"3595115E23D27D5B9E446D9B",
-				"761E1B62E5DB0F2CDBC7FA30",
-			);
-			"path" = "Shared";
-			"sourceTree" = "<group>";
-		};
-		"16224C12D40C5C9EAAB9FCC2" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Library.swift";
-			"sourceTree" = "<group>";
-		};
-		"0E66090B86AAF8862E2342D4" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "NeptuneApp.swift";
-			"sourceTree" = "<group>";
-		};
-		"5FA1EC21B2BB21C2255E7607" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Renderer.swift";
-			"sourceTree" = "<group>";
-		};
-		"398E83AFEB0EB2FDFFD12FB2" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "folder.assetcatalog";
-			"path" = "Assets.xcassets";
-			"sourceTree" = "<group>";
-		};
-		"D02939857B093C5496068A81" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "text.xml";
-			"path" = "PrivacyInfo.xcprivacy";
-			"sourceTree" = "<group>";
-		};
-		"DDA906E27266844BA76E3640" = {
-			"isa" = "PBXGroup";
-			"children" = (
-				"16224C12D40C5C9EAAB9FCC2",
-				"0E66090B86AAF8862E2342D4",
-				"5FA1EC21B2BB21C2255E7607",
-				"398E83AFEB0EB2FDFFD12FB2",
-				"D02939857B093C5496068A81",
-			);
-			"path" = "iOS";
-			"sourceTree" = "<group>";
-		};
-		"DAAE28C411B62AB5EC7C35D8" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "Motion.swift";
-			"sourceTree" = "<group>";
-		};
-		"4D84AF1108A7F26673699AF1" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "NeptuneWatchApp.swift";
-			"sourceTree" = "<group>";
-		};
-		"BD8ECB0DF5216B4830499ABD" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "sourcecode.swift";
-			"path" = "WatchLibrary.swift";
-			"sourceTree" = "<group>";
-		};
-		"324FCE0AEE982E57C14057AF" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "folder.assetcatalog";
-			"path" = "Assets.xcassets";
-			"sourceTree" = "<group>";
-		};
-		"F9BF9969CEC68893BC29D859" = {
-			"isa" = "PBXFileReference";
-			"lastKnownFileType" = "text.xml";
-			"path" = "PrivacyInfo.xcprivacy";
-			"sourceTree" = "<group>";
-		};
-		"092F785130F95D4567887437" = {
-			"isa" = "PBXGroup";
-			"children" = (
-				"DAAE28C411B62AB5EC7C35D8",
-				"4D84AF1108A7F26673699AF1",
-				"BD8ECB0DF5216B4830499ABD",
-				"324FCE0AEE982E57C14057AF",
-				"F9BF9969CEC68893BC29D859",
-			);
-			"path" = "Watch";
-			"sourceTree" = "<group>";
-		};
-		"7F17BEEDB3ECAFA38B803E4F" = {
-			"isa" = "PBXFileReference";
-			"explicitFileType" = "wrapper.application";
-			"includeInIndex" = "0";
-			"path" = "Neptune.app";
-			"sourceTree" = "BUILT_PRODUCTS_DIR";
-		};
-		"145357281F20B505B20E9F48" = {
-			"isa" = "PBXFileReference";
-			"explicitFileType" = "wrapper.application";
-			"includeInIndex" = "0";
-			"path" = "Neptune Watch.app";
-			"sourceTree" = "BUILT_PRODUCTS_DIR";
-		};
-		"FBDC4F23F93125BBEEAE800C" = {
-			"isa" = "PBXGroup";
-			"children" = (
-				"7F17BEEDB3ECAFA38B803E4F",
-				"145357281F20B505B20E9F48",
-			);
-			"name" = "Products";
-			"sourceTree" = "<group>";
-		};
-		"B28B7AF69320201D1CF206EB" = {
-			"isa" = "PBXGroup";
-			"children" = (
-				"44C7E229889FE9D1BB841A79",
-				"DDA906E27266844BA76E3640",
-				"092F785130F95D4567887437",
-				"FBDC4F23F93125BBEEAE800C",
-			);
-			"sourceTree" = "<group>";
-		};
-		"B17BDED4529A22E2D5D6322B" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "93A2487F201B32EB88252B4D";
-		};
-		"B704BE62CBA484A7C54DF2C1" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "419E73C80E0FEAE6FE2FBC4E";
-		};
-		"1656AA515F7E4381C8C7413B" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "644032F41F2325C223F95B82";
-		};
-		"E9515E66E656BDC03283879B" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "3595115E23D27D5B9E446D9B";
-		};
-		"B856843867BB6E6170EDFE57" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "761E1B62E5DB0F2CDBC7FA30";
-		};
-		"B3A0B276AE37292677A28A8E" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "16224C12D40C5C9EAAB9FCC2";
-		};
-		"FDC556DD91207724ACEEB170" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "0E66090B86AAF8862E2342D4";
-		};
-		"54B2A7A392DB64B1B178B14F" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "5FA1EC21B2BB21C2255E7607";
-		};
-		"57155C65907201C701C4FAB7" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "398E83AFEB0EB2FDFFD12FB2";
-		};
-		"34E98E4EB1010FCEEC34BBB1" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "D02939857B093C5496068A81";
-		};
-		"F9B1293B534EA21F86C48455" = {
-			"isa" = "PBXSourcesBuildPhase";
-			"buildActionMask" = "2147483647";
-			"files" = (
-				"B17BDED4529A22E2D5D6322B",
-				"B704BE62CBA484A7C54DF2C1",
-				"1656AA515F7E4381C8C7413B",
-				"E9515E66E656BDC03283879B",
-				"B856843867BB6E6170EDFE57",
-				"B3A0B276AE37292677A28A8E",
-				"FDC556DD91207724ACEEB170",
-				"54B2A7A392DB64B1B178B14F",
-			);
-			"runOnlyForDeploymentPostprocessing" = "0";
+		"C660673A4E07B4209B8D40AD" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
+				"MARKETING_VERSION" = "1.0";
+				"TARGETED_DEVICE_FAMILY" = "1,2";
+				"SKIP_INSTALL" = "NO";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"SWIFT_VERSION" = "5.0";
+				"SDKROOT" = "iphoneos";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"PRODUCT_NAME" = "Neptune";
+			};
+			"name" = "Debug";
 		};
 		"34989CB975734C317F2CEBE3" = {
 			"isa" = "PBXResourcesBuildPhase";
 			"buildActionMask" = "2147483647";
 			"files" = (
-				"57155C65907201C701C4FAB7",
-				"34E98E4EB1010FCEEC34BBB1",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"DE58E2B17C19600779694943" = {
+			"isa" = "PBXTargetDependency";
+			"target" = "9A10A8B765CB094EF32DC6CF";
+			"targetProxy" = "D799BAE6088A90139B415FCC";
+		};
+		"862894B703A6DEDF96A9DD6C" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = (
+				"1C6332C759B35B5B3487F3CD",
+				"8B7212A5EF49F64ACD4F072A",
+			);
+		};
+		"1C6332C759B35B5B3487F3CD" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"ENABLE_TESTABILITY" = "YES";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+			};
+			"name" = "Debug";
+		};
+		"CB2B8CDCC16EE88C4926D22C" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"MARKETING_VERSION" = "1.0";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
+				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune.watchkitapp";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"INFOPLIST_KEY_NSMotionUsageDescription" = "Neptune uses wrist motion to hide private documents when you choose.";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
+				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.neptune";
+				"TARGETED_DEVICE_FAMILY" = "4";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"INFOPLIST_KEY_WKSupportsAlwaysOnDisplay" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
+				"SDKROOT" = "watchos";
+				"INFOPLIST_KEY_WKApplication" = "YES";
+				"SWIFT_VERSION" = "5.0";
+				"PRODUCT_NAME" = "Neptune Watch";
+				"SKIP_INSTALL" = "YES";
+				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "NO";
+				"INFOPLIST_KEY_WKWatchKitApp" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"B28B7AF69320201D1CF206EB" = {
+			"isa" = "PBXGroup";
+			"sourceTree" = "<group>";
+			"children" = (
+				"A1B2C3D4E5F6000000000001",
+				"A1B2C3D4E5F6000000000002",
+				"A1B2C3D4E5F6000000000003",
+				"FBDC4F23F93125BBEEAE800C",
+			);
+		};
+		"9A10A8B765CB094EF32DC6CF" = {
+			"buildConfigurationList" = "1CEABE265DB3958E56D6A940";
+			"productReference" = "145357281F20B505B20E9F48";
+			"productType" = "com.apple.product-type.application";
+			"productName" = "Neptune Watch";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = (
+				"40C3A24D8C51CF3407E09276",
+				"25C379E042238E4714EA7B2D",
+				"25D1744981EDB8D0BCB38F94",
+			);
+			"dependencies" = (
+			);
+			"name" = "Neptune Watch";
+			"buildRules" = (
+			);
+			"fileSystemSynchronizedGroups" = (
+				"A1B2C3D4E5F6000000000001",
+				"A1B2C3D4E5F6000000000003",
+			);
+		};
+		"145357281F20B505B20E9F48" = {
+			"path" = "Neptune Watch.app";
+			"isa" = "PBXFileReference";
+			"includeInIndex" = "0";
+			"explicitFileType" = "wrapper.application";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"7F17BEEDB3ECAFA38B803E4F" = {
+			"path" = "Neptune.app";
+			"isa" = "PBXFileReference";
+			"includeInIndex" = "0";
+			"explicitFileType" = "wrapper.application";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"2C8019E547220E8C45B27C6C" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"MARKETING_VERSION" = "1.0";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
+				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune.watchkitapp";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"INFOPLIST_KEY_NSMotionUsageDescription" = "Neptune uses wrist motion to hide private documents when you choose.";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
+				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.neptune";
+				"TARGETED_DEVICE_FAMILY" = "4";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"INFOPLIST_KEY_WKSupportsAlwaysOnDisplay" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
+				"SDKROOT" = "watchos";
+				"INFOPLIST_KEY_WKApplication" = "YES";
+				"SWIFT_VERSION" = "5.0";
+				"PRODUCT_NAME" = "Neptune Watch";
+				"SKIP_INSTALL" = "YES";
+				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "NO";
+				"INFOPLIST_KEY_WKWatchKitApp" = "YES";
+			};
+			"name" = "Release";
+		};
+		"40C3A24D8C51CF3407E09276" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"FBDC4F23F93125BBEEAE800C" = {
+			"isa" = "PBXGroup";
+			"name" = "Products";
+			"children" = (
+				"7F17BEEDB3ECAFA38B803E4F",
+				"145357281F20B505B20E9F48",
+			);
+			"sourceTree" = "<group>";
+		};
+		"25C379E042238E4714EA7B2D" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"F9B1293B534EA21F86C48455" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
@@ -235,198 +198,55 @@
 			);
 			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"C660673A4E07B4209B8D40AD" = {
-			"isa" = "XCBuildConfiguration";
-			"buildSettings" = {
-				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-				"CODE_SIGN_STYLE" = "Automatic";
-				"CURRENT_PROJECT_VERSION" = "1";
-				"MARKETING_VERSION" = "1.0";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
-				"SWIFT_VERSION" = "5.0";
-				"PRODUCT_NAME" = "Neptune";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune";
-				"SDKROOT" = "iphoneos";
-				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
-				"TARGETED_DEVICE_FAMILY" = "1,2";
-				"SKIP_INSTALL" = "NO";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
-			};
-			"name" = "Debug";
-		};
-		"4DF0F2432A63762E18CA97A2" = {
-			"isa" = "XCBuildConfiguration";
-			"buildSettings" = {
-				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-				"CODE_SIGN_STYLE" = "Automatic";
-				"CURRENT_PROJECT_VERSION" = "1";
-				"MARKETING_VERSION" = "1.0";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
-				"SWIFT_VERSION" = "5.0";
-				"PRODUCT_NAME" = "Neptune";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune";
-				"SDKROOT" = "iphoneos";
-				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
-				"TARGETED_DEVICE_FAMILY" = "1,2";
-				"SKIP_INSTALL" = "NO";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
-				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
-				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
-				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
-			};
-			"name" = "Release";
-		};
-		"B2D9407B35A2F57F1B9677AA" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"C660673A4E07B4209B8D40AD",
-				"4DF0F2432A63762E18CA97A2",
-			);
-			"defaultConfigurationIsVisible" = "0";
-			"defaultConfigurationName" = "Release";
-		};
-		"C51D444974F7B92B8F1DAF7A" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "93A2487F201B32EB88252B4D";
-		};
-		"CB73227725FBC40C792BD34D" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "419E73C80E0FEAE6FE2FBC4E";
-		};
-		"A8FD2348FD63FB27A20D94EE" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "644032F41F2325C223F95B82";
-		};
-		"2E1041F883DEC97AEA3F5E95" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "3595115E23D27D5B9E446D9B";
-		};
-		"41552C5B5C4BE31C7AF8F60A" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "761E1B62E5DB0F2CDBC7FA30";
-		};
-		"88794C90E495839C455680C5" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "DAAE28C411B62AB5EC7C35D8";
-		};
-		"E01A5765BE7C5F2416413425" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "4D84AF1108A7F26673699AF1";
-		};
-		"D371CE42515F9739E5294DA6" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "BD8ECB0DF5216B4830499ABD";
-		};
-		"A770005C0891E5851BE41883" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "324FCE0AEE982E57C14057AF";
-		};
-		"41A15FB587FE26F1D2E87D54" = {
-			"isa" = "PBXBuildFile";
-			"fileRef" = "F9BF9969CEC68893BC29D859";
-		};
-		"40C3A24D8C51CF3407E09276" = {
-			"isa" = "PBXSourcesBuildPhase";
-			"buildActionMask" = "2147483647";
-			"files" = (
-				"C51D444974F7B92B8F1DAF7A",
-				"CB73227725FBC40C792BD34D",
-				"A8FD2348FD63FB27A20D94EE",
-				"2E1041F883DEC97AEA3F5E95",
-				"41552C5B5C4BE31C7AF8F60A",
-				"88794C90E495839C455680C5",
-				"E01A5765BE7C5F2416413425",
-				"D371CE42515F9739E5294DA6",
-			);
-			"runOnlyForDeploymentPostprocessing" = "0";
-		};
-		"25D1744981EDB8D0BCB38F94" = {
-			"isa" = "PBXResourcesBuildPhase";
-			"buildActionMask" = "2147483647";
-			"files" = (
-				"A770005C0891E5851BE41883",
-				"41A15FB587FE26F1D2E87D54",
-			);
-			"runOnlyForDeploymentPostprocessing" = "0";
-		};
-		"25C379E042238E4714EA7B2D" = {
-			"isa" = "PBXFrameworksBuildPhase";
-			"buildActionMask" = "2147483647";
-			"files" = (
-			);
-			"runOnlyForDeploymentPostprocessing" = "0";
-		};
-		"CB2B8CDCC16EE88C4926D22C" = {
-			"isa" = "XCBuildConfiguration";
-			"buildSettings" = {
-				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-				"CODE_SIGN_STYLE" = "Automatic";
-				"CURRENT_PROJECT_VERSION" = "1";
-				"MARKETING_VERSION" = "1.0";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
-				"SWIFT_VERSION" = "5.0";
-				"PRODUCT_NAME" = "Neptune Watch";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune.watchkitapp";
-				"SDKROOT" = "watchos";
-				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
-				"TARGETED_DEVICE_FAMILY" = "4";
-				"SKIP_INSTALL" = "YES";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
-				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
-				"INFOPLIST_KEY_WKApplication" = "YES";
-				"INFOPLIST_KEY_WKWatchKitApp" = "YES";
-				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.neptune";
-				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "NO";
-				"INFOPLIST_KEY_WKSupportsAlwaysOnDisplay" = "YES";
-				"INFOPLIST_KEY_NSMotionUsageDescription" = "Neptune uses wrist motion to hide private documents when you choose.";
-			};
-			"name" = "Debug";
-		};
-		"2C8019E547220E8C45B27C6C" = {
-			"isa" = "XCBuildConfiguration";
-			"buildSettings" = {
-				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
-				"CODE_SIGN_STYLE" = "Automatic";
-				"CURRENT_PROJECT_VERSION" = "1";
-				"MARKETING_VERSION" = "1.0";
-				"GENERATE_INFOPLIST_FILE" = "YES";
-				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
-				"SWIFT_VERSION" = "5.0";
-				"PRODUCT_NAME" = "Neptune Watch";
-				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune.watchkitapp";
-				"SDKROOT" = "watchos";
-				"SUPPORTED_PLATFORMS" = "watchos watchsimulator";
-				"TARGETED_DEVICE_FAMILY" = "4";
-				"SKIP_INSTALL" = "YES";
-				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
-				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
-				"WATCHOS_DEPLOYMENT_TARGET" = "10.0";
-				"INFOPLIST_KEY_WKApplication" = "YES";
-				"INFOPLIST_KEY_WKWatchKitApp" = "YES";
-				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.example.neptune";
-				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "NO";
-				"INFOPLIST_KEY_WKSupportsAlwaysOnDisplay" = "YES";
-				"INFOPLIST_KEY_NSMotionUsageDescription" = "Neptune uses wrist motion to hide private documents when you choose.";
-			};
-			"name" = "Release";
-		};
 		"1CEABE265DB3958E56D6A940" = {
 			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
 			"buildConfigurations" = (
 				"CB2B8CDCC16EE88C4926D22C",
 				"2C8019E547220E8C45B27C6C",
 			);
-			"defaultConfigurationIsVisible" = "0";
-			"defaultConfigurationName" = "Release";
+		};
+		"CFFF27C96089B93150F3553B" = {
+			"buildActionMask" = "2147483647";
+			"dstSubfolderSpec" = "16";
+			"isa" = "PBXCopyFilesBuildPhase";
+			"runOnlyForDeploymentPostprocessing" = "0";
+			"dstPath" = "$(CONTENTS_FOLDER_PATH)/Watch";
+			"files" = (
+				"22FE77B0395ED580F0DD7F07",
+			);
+			"name" = "Embed Watch Content";
+		};
+		"D799BAE6088A90139B415FCC" = {
+			"isa" = "PBXContainerItemProxy";
+			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
+			"remoteGlobalIDString" = "9A10A8B765CB094EF32DC6CF";
+			"remoteInfo" = "Neptune Watch";
+			"proxyType" = "1";
+		};
+		"403276FF7D7612C34A2D2FB3" = {
+			"buildConfigurationList" = "B2D9407B35A2F57F1B9677AA";
+			"productReference" = "7F17BEEDB3ECAFA38B803E4F";
+			"productType" = "com.apple.product-type.application";
+			"productName" = "Neptune";
+			"isa" = "PBXNativeTarget";
+			"buildPhases" = (
+				"F9B1293B534EA21F86C48455",
+				"1D0D7B6B4C7509580F507907",
+				"34989CB975734C317F2CEBE3",
+				"CFFF27C96089B93150F3553B",
+			);
+			"dependencies" = (
+				"DE58E2B17C19600779694943",
+			);
+			"name" = "Neptune";
+			"buildRules" = (
+			);
+			"fileSystemSynchronizedGroups" = (
+				"A1B2C3D4E5F6000000000001",
+				"A1B2C3D4E5F6000000000002",
+			);
 		};
 		"22FE77B0395ED580F0DD7F07" = {
 			"isa" = "PBXBuildFile";
@@ -437,96 +257,53 @@
 				);
 			};
 		};
-		"CFFF27C96089B93150F3553B" = {
-			"isa" = "PBXCopyFilesBuildPhase";
-			"buildActionMask" = "2147483647";
-			"dstPath" = "$(CONTENTS_FOLDER_PATH)/Watch";
-			"dstSubfolderSpec" = "16";
-			"files" = (
-				"22FE77B0395ED580F0DD7F07",
+		"B2D9407B35A2F57F1B9677AA" = {
+			"isa" = "XCConfigurationList";
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+			"buildConfigurations" = (
+				"C660673A4E07B4209B8D40AD",
+				"4DF0F2432A63762E18CA97A2",
 			);
-			"name" = "Embed Watch Content";
-			"runOnlyForDeploymentPostprocessing" = "0";
 		};
-		"D799BAE6088A90139B415FCC" = {
-			"isa" = "PBXContainerItemProxy";
-			"containerPortal" = "98F54143AB4E86B28C3AFEE0";
-			"proxyType" = "1";
-			"remoteGlobalIDString" = "9A10A8B765CB094EF32DC6CF";
-			"remoteInfo" = "Neptune Watch";
-		};
-		"DE58E2B17C19600779694943" = {
-			"isa" = "PBXTargetDependency";
-			"target" = "9A10A8B765CB094EF32DC6CF";
-			"targetProxy" = "D799BAE6088A90139B415FCC";
-		};
-		"403276FF7D7612C34A2D2FB3" = {
-			"isa" = "PBXNativeTarget";
-			"buildConfigurationList" = "B2D9407B35A2F57F1B9677AA";
-			"buildPhases" = (
-				"F9B1293B534EA21F86C48455",
-				"1D0D7B6B4C7509580F507907",
-				"34989CB975734C317F2CEBE3",
-				"CFFF27C96089B93150F3553B",
-			);
-			"buildRules" = (
-			);
-			"dependencies" = (
-				"DE58E2B17C19600779694943",
-			);
-			"name" = "Neptune";
-			"productName" = "Neptune";
-			"productReference" = "7F17BEEDB3ECAFA38B803E4F";
-			"productType" = "com.apple.product-type.application";
-		};
-		"9A10A8B765CB094EF32DC6CF" = {
-			"isa" = "PBXNativeTarget";
-			"buildConfigurationList" = "1CEABE265DB3958E56D6A940";
-			"buildPhases" = (
-				"40C3A24D8C51CF3407E09276",
-				"25C379E042238E4714EA7B2D",
-				"25D1744981EDB8D0BCB38F94",
-			);
-			"buildRules" = (
-			);
-			"dependencies" = (
-			);
-			"name" = "Neptune Watch";
-			"productName" = "Neptune Watch";
-			"productReference" = "145357281F20B505B20E9F48";
-			"productType" = "com.apple.product-type.application";
-		};
-		"1C6332C759B35B5B3487F3CD" = {
+		"4DF0F2432A63762E18CA97A2" = {
 			"isa" = "XCBuildConfiguration";
 			"buildSettings" = {
-				"CLANG_ENABLE_MODULES" = "YES";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.productivity";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = "YES";
+				"MARKETING_VERSION" = "1.0";
+				"TARGETED_DEVICE_FAMILY" = "1,2";
+				"SKIP_INSTALL" = "NO";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Neptune";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"SWIFT_VERSION" = "5.0";
-				"DEBUG_INFORMATION_FORMAT" = "dwarf";
-				"ENABLE_TESTABILITY" = "YES";
-			};
-			"name" = "Debug";
-		};
-		"8B7212A5EF49F64ACD4F072A" = {
-			"isa" = "XCBuildConfiguration";
-			"buildSettings" = {
-				"CLANG_ENABLE_MODULES" = "YES";
-				"SWIFT_VERSION" = "5.0";
-				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
-				"ENABLE_TESTABILITY" = "NO";
+				"SDKROOT" = "iphoneos";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.example.neptune";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"PRODUCT_NAME" = "Neptune";
 			};
 			"name" = "Release";
 		};
-		"862894B703A6DEDF96A9DD6C" = {
-			"isa" = "XCConfigurationList";
-			"buildConfigurations" = (
-				"1C6332C759B35B5B3487F3CD",
-				"8B7212A5EF49F64ACD4F072A",
-			);
-			"defaultConfigurationIsVisible" = "0";
-			"defaultConfigurationName" = "Release";
-		};
 		"98F54143AB4E86B28C3AFEE0" = {
+			"buildConfigurationList" = "862894B703A6DEDF96A9DD6C";
+			"targets" = (
+				"403276FF7D7612C34A2D2FB3",
+				"9A10A8B765CB094EF32DC6CF",
+			);
+			"developmentRegion" = "en";
+			"knownRegions" = (
+				"en",
+				"Base",
+			);
 			"isa" = "PBXProject";
+			"productRefGroup" = "FBDC4F23F93125BBEEAE800C";
+			"projectDirPath" = "";
 			"attributes" = {
 				"LastSwiftUpdateCheck" = "1600";
 				"LastUpgradeCheck" = "1600";
@@ -539,22 +316,42 @@
 					};
 				};
 			};
-			"buildConfigurationList" = "862894B703A6DEDF96A9DD6C";
-			"compatibilityVersion" = "Xcode 14.0";
-			"developmentRegion" = "en";
 			"hasScannedForEncodings" = "0";
-			"knownRegions" = (
-				"en",
-				"Base",
-			);
-			"mainGroup" = "B28B7AF69320201D1CF206EB";
-			"productRefGroup" = "FBDC4F23F93125BBEEAE800C";
-			"projectDirPath" = "";
 			"projectRoot" = "";
-			"targets" = (
-				"403276FF7D7612C34A2D2FB3",
-				"9A10A8B765CB094EF32DC6CF",
+			"mainGroup" = "B28B7AF69320201D1CF206EB";
+			"preferredProjectObjectVersion" = "77";
+		};
+		"25D1744981EDB8D0BCB38F94" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
 			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"8B7212A5EF49F64ACD4F072A" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"ENABLE_TESTABILITY" = "NO";
+				"SWIFT_VERSION" = "5.0";
+				"CLANG_ENABLE_MODULES" = "YES";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+			};
+			"name" = "Release";
+		};
+		"A1B2C3D4E5F6000000000001" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "Shared";
+			"sourceTree" = "<group>";
+		};
+		"A1B2C3D4E5F6000000000002" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "iOS";
+			"sourceTree" = "<group>";
+		};
+		"A1B2C3D4E5F6000000000003" = {
+			"isa" = "PBXFileSystemSynchronizedRootGroup";
+			"path" = "Watch";
+			"sourceTree" = "<group>";
 		};
 	};
 	"rootObject" = "98F54143AB4E86B28C3AFEE0";
